@@ -1,6 +1,6 @@
 // Every page and its address.  Issue: FE-1 (#11)
 //
-// Wire this into src/App.jsx with react-router-dom (createBrowserRouter or <Routes>):
+// Wire this into src/App.tsx with react-router-dom (createBrowserRouter or <Routes>):
 //
 //   /                   features/home/HomePage
 //   /register           features/hospital-registration/RegisterPage

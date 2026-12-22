@@ -55,6 +55,6 @@ A request flows: **router → service → repository → database**, and the ans
 
 ## Frontend: features, not file types
 
-The frontend mirrors the same idea: `src/features/<feature>/` holds that feature's pages,
+The frontend (React + TypeScript) mirrors the same idea: `src/features/<feature>/` holds that feature's pages,
 components and API calls. Shared building blocks live in `src/shared/`. A feature never imports
 another feature's files; shared code moves to `src/shared/`.
