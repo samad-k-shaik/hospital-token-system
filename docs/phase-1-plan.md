@@ -10,6 +10,7 @@ This plan is for someone new to full stack. It takes you through Level 1 (the wo
 - Read the "Learn first" links **before** you write code. Don't read everything: do the parts you need for this step.
 - Every file in the repo starts with a comment saying what goes there. Read those comments first.
 - You may use AI tools, but you must be able to explain every line you submit.
+- **Focus:** learn the backend deeply (you write all of it). Learn the database and the UI at overview level (an AI agent may write those with you, explaining as it goes). AI agents follow [AGENTS.md](../AGENTS.md) and keep track in [learning-log.md](learning-log.md).
 
 The time for each step is a rough guess for someone learning part-time. Taking longer is fine.
 
