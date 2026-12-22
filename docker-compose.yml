@@ -1,0 +1,11 @@
+# Starts the whole app with one command: docker compose up --build
+# Issue: INF-1 (#18). Leave this file as comments until then.
+#
+# Plan:
+# services:
+#   db:        PostgreSQL 16, data kept in a named volume, healthcheck with pg_isready
+#   backend:   built from backend/Dockerfile, port 8000, waits until db is healthy,
+#              reads backend/.env
+#   frontend:  built from frontend/Dockerfile, port 5173
+# volumes:
+#   db-data:
