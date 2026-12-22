@@ -76,6 +76,50 @@ Pair L2-4 with L2-5 so two people agree on the login API before building it.
 | Full stack | One request from page to database and back | Typed API contract, end-to-end tests |
 | Infra | Docker Compose | CI with GitHub Actions |
 
+## Project structure
+
+The backend is a **modular monolith**: one FastAPI app and one database, split into modules that each own their own tables. The frontend is split by feature in the same way. Every file in the skeleton starts with a comment that says what code goes there and which issue builds it. Full rules: [docs/architecture.md](docs/architecture.md).
+
+```
+hospital-token-system/
+├── docs/architecture.md            # how the modules fit together, and the rules
+├── docker-compose.yml              # INF-1: starts db, backend and frontend
+├── backend/                        # FastAPI (Python)
+│   ├── app/
+│   │   ├── main.py                 # BE-1: creates the app, plugs in each module's routes
+│   │   ├── core/                   # shared technical code, no business rules
+│   │   │   ├── config.py           # settings from .env
+│   │   │   ├── database.py         # engine, session, Base
+│   │   │   ├── errors.py           # L2-1: one error format
+│   │   │   ├── logging.py          # L2-2: request logs and IDs
+│   │   │   └── security.py         # L2-4: password hashing and JWT
+│   │   └── modules/                # one folder per business area
+│   │       ├── hospitals/          # BE-2, BE-3: registration, Hospital ID check
+│   │       ├── doctors/            # BE-4, BE-5: doctors, public hospital list
+│   │       ├── booking/            # BE-5, BE-6, BE-7: tokens and dashboard counts
+│   │       └── auth/               # L2-4: staff login (Level 2)
+│   ├── scripts/seed.py             # DB-2: sample data
+│   └── tests/                      # pytest, BE-8 isolation tests
+└── frontend/                       # React + Vite
+    └── src/
+        ├── app/                    # routes and page layouts
+        ├── shared/                 # API client, small components, Hospital ID storage
+        └── features/               # home, hospital-registration, hospital-access,
+                                    # dashboard, doctors, booking
+```
+
+Each backend module has the same files:
+
+| File | Holds |
+|---|---|
+| `models.py` | The module's tables (SQLAlchemy) |
+| `schemas.py` | Request and response shapes (Pydantic) |
+| `repository.py` | Database queries only |
+| `service.py` | Business rules. Other modules may call only this file |
+| `router.py` | HTTP routes: read the request, call the service, return a schema |
+
+A request flows **router → service → repository → database**. Modules depend one way only: `booking` → `doctors` → `hospitals` → `core`.
+
 ## How we work
 
 - Create one branch for each issue, such as `be-2-register-hospital`.
