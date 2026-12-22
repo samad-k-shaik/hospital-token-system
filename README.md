@@ -55,7 +55,7 @@ The project has two levels. Finish Level 1 before starting Level 2.
 | **Level 2: real app** | 5. Level 2 | Add what real products need: errors, logins, live updates, typed API, tests and CI | Green CI on every pull request |
 | **Later** | Issues labeled `later` | Cloud deployment (INF-3) | Not planned yet |
 
-**Level 1:** Database, then Backend and Frontend side by side, then Docker. Follow the numbers in the issue titles.
+**Level 1:** follow the step-by-step plan in [docs/phase-1-plan.md](docs/phase-1-plan.md). It builds one feature at a time, from the database to the screen, with what to learn before each step.
 
 ## Level 2: make it a real app
 
