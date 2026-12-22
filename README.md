@@ -16,9 +16,19 @@ flowchart LR
 
 | Part | Technology | Local address |
 |---|---|---|
-| Frontend | React with Vite | http://localhost:5173 |
+| Frontend | React + TypeScript (Vite) | http://localhost:5173 |
 | Backend | FastAPI | http://localhost:8000/docs |
 | Database | PostgreSQL | localhost:5432 |
+
+## Tech stack
+
+| Layer | Technology | Why |
+|---|---|---|
+| Database | PostgreSQL, SQLAlchemy 2, Alembic | A reliable SQL database, Python models, versioned table changes |
+| Backend | Python 3.12, FastAPI, Pydantic, pytest | Fast to write, checks input for you, docs at `/docs` |
+| Frontend | React 18, TypeScript, Vite, React Router, Tailwind CSS | The most common way to build web apps today, with types that catch mistakes early |
+| Infra | Docker Compose; GitHub Actions in Level 2 | One command to run everything; automatic checks on every pull request |
+| Level 2 extras | JWT login, TanStack Query, SSE or WebSockets, Vitest, Playwright | What real apps add on top |
 
 ## How it works
 
@@ -100,7 +110,7 @@ hospital-token-system/
 │   │       └── auth/               # L2-4: staff login (Level 2)
 │   ├── scripts/seed.py             # DB-2: sample data
 │   └── tests/                      # pytest, BE-8 isolation tests
-└── frontend/                       # React + Vite
+└── frontend/                       # React + TypeScript + Vite
     └── src/
         ├── app/                    # routes and page layouts
         ├── shared/                 # API client, small components, Hospital ID storage
