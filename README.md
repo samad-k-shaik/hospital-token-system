@@ -33,11 +33,48 @@ flowchart LR
 - Every doctor and token belongs to one hospital.
 - Hospital pages send the Hospital ID in the `X-Hospital-ID` header. The backend finds the hospital from it and filters every query.
 - Patient pages never show or receive a Hospital ID. They use the hospital's ordinary database `id`.
-- A Hospital ID works like a password here to keep the project simple. A real product needs proper staff logins.
+- In Level 1, a Hospital ID works like a password, to keep the project simple. Level 2 replaces it with proper staff logins (L2-4 and L2-5). The hospital then comes from the login token instead of the `X-Hospital-ID` header.
 
 ## Order of work
 
-Database, then Backend and Frontend side by side, then Docker. Follow the numbers in the issue titles.
+The project has two levels. Finish Level 1 before starting Level 2.
+
+| Level | Milestones | Goal | Ends with |
+|---|---|---|---|
+| **Level 1: working app** | 1. Database, 2. Backend, 3. Frontend, 4. Infra | Build every page and API once, simply | The FE-7 demo |
+| **Level 2: real app** | 5. Level 2 | Add what real products need: errors, logins, live updates, typed API, tests and CI | Green CI on every pull request |
+| **Later** | Issues labeled `later` | Cloud deployment (INF-3) | Not planned yet |
+
+**Level 1:** Database, then Backend and Frontend side by side, then Docker. Follow the numbers in the issue titles.
+
+## Level 2: make it a real app
+
+Start only after the FE-7 demo works. Work in this order. Issues labeled `fullstack` touch both the backend and the frontend, so one person builds the whole feature.
+
+| Order | Issue | Side | What you learn |
+|---|---|---|---|
+| 1 | L2-1: One error format for every API | Full stack | API design, handling errors from end to end |
+| 2 | L2-2: Logging, request IDs and settings | Backend | Debugging a running app, configuration |
+| 3 | L2-3: Loading, error and empty states | Frontend | Server state and caching with TanStack Query |
+| 4 | L2-4: Staff login with email and password | Backend | Password hashing, JWT tokens |
+| 5 | L2-5: Staff login page and protected pages | Frontend | Login on the frontend, route guards |
+| 6 | L2-6: "Now serving" live screen | Full stack | Real-time updates with SSE or WebSockets |
+| 7 | L2-7: TypeScript types from the API schema | Full stack | Keeping the frontend and backend in sync |
+| 8 | L2-8: Frontend tests | Frontend | Vitest, React Testing Library, mocked APIs |
+| 9 | L2-9: End-to-end test of the booking flow | Full stack | Testing the whole system with Playwright |
+| 10 | L2-10: CI on every pull request | Infra | GitHub Actions, protecting `main` |
+
+Pair L2-4 with L2-5 so two people agree on the login API before building it.
+
+## What you'll learn in total
+
+| Area | Level 1 | Level 2 |
+|---|---|---|
+| Database | Tables, foreign keys, unique rules, migrations, seed data | New table and status through migrations |
+| Backend | REST APIs, validation, transactions, data isolation, pytest | Error format, logging, JWT login, real-time push |
+| Frontend | Routing, forms, API calls, phone-friendly pages | Data caching, route guards, live page, tests |
+| Full stack | One request from page to database and back | Typed API contract, end-to-end tests |
+| Infra | Docker Compose | CI with GitHub Actions |
 
 ## How we work
 
