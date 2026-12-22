@@ -4,6 +4,8 @@ One central application used by many hospitals. Each hospital registers, gets it
 
 This is a training project. Use made-up data only.
 
+> **New here? Read [START-HERE.md](START-HERE.md) first.** It explains how to learn with an AI agent (Codex or Claude) step by step.
+
 ## Architecture
 
 ```mermaid
