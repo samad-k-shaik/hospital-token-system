@@ -30,6 +30,7 @@ You're building a real app, the **Hospital Token System**, to learn how full-sta
    - **Claude Code**: the "Claude Code" extension, or the `claude` command in the terminal
    - **Codex**: the "Codex" extension, or the `codex` command in the terminal
 4. **Open the agent inside this project folder.** That matters: the agent reads its guiding rules from this folder ([AGENTS.md](AGENTS.md)). If you open it somewhere else, it won't know how to guide you.
+5. **Let the agent run commands.** The agent runs commands itself (checking versions, installing packages, starting the server, running tests). When it asks for permission to run one, click **Approve** (or "Allow for this session" if offered). You don't need to copy or paste any output.
 
 ---
 
@@ -40,7 +41,7 @@ You're building a real app, the **Hospital Token System**, to learn how full-sta
    git checkout main
    git pull
    ```
-2. Open the agent and type: **`Start my session`**
+2. **Start a new chat** with the agent (the agent reads its rules only when a chat starts, so an old chat may follow old rules). Then type: **`Start my session`**, or name the issue, such as **`Implement BE-1`**.
 3. The agent tells you which step you're on, then starts building it, one small task at a time. After each task it explains what it wrote and why.
 4. **Read each explanation as it comes.** The agent keeps going through the tasks by itself. If something isn't clear, ask at any time (see the phrases below). After it answers, type `Continue` to carry on.
 5. At the end of each issue, the agent sums up what you learned, suggests a small exercise to try yourself, and opens a pull request for review.
@@ -57,6 +58,7 @@ Type these phrases exactly, or in your own words.
 | Type this | What the agent does |
 |---|---|
 | `Start my session` | Finds your current step and starts building it |
+| `Implement BE-1` (any issue) | Starts that issue straight away and builds it to the end |
 | `Continue` | Carries on building, after a question or a break |
 | `Slow down` | Uses smaller pieces and longer explanations |
 | `Where am I?` | Shows your progress: steps done, the current step, what's next |

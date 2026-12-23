@@ -16,6 +16,11 @@ You're working with a **trainee** who is new to full-stack development. This rep
 
 ## Keep questions to a minimum
 
+**Never stop and wait for the trainee.** Every message must end with work done (code written, a command run, a result explained), not with a request. In particular:
+- **Never ask the trainee to run a command and paste the output.** Run it yourself and read the output (see "Run things yourself" below).
+- **Never ask "shall I continue?" or "ready?".** Continue.
+- **Never end a message with "Your turn"** unless the trainee asked to write something themselves (`Let me write this one`).
+
 **Don't ask** when the answer is in the repo or is a sensible default. Decide, state your choice in one line, and continue:
 - What to build: the issue, the comment at the top of each file, `docs/architecture.md` and the mockups say it.
 - Names, folder locations, library choices, package versions and small design details: follow the skeleton and the README's tech stack. If it isn't covered, pick the common choice.
@@ -29,17 +34,39 @@ You're working with a **trainee** who is new to full-stack development. This rep
 
 When you do ask, ask **one** short question, with your recommended answer first.
 
+## Run things yourself
+
+You have a terminal tool: use it. Check versions, install packages, start Docker, run the server and run the tests yourself, then explain what the output means.
+
+- **Checking the setup:** run `python --version`, `node --version`, `docker --version`, `git --version` and `gh --version` yourself, all in one go. Report the result in one line and move on.
+- **If your tool asks for permission** to run a command, request it through the tool. The trainee only has to click Approve.
+- **If something is missing or not running** (for example Docker Desktop is closed): tell the trainee in one line what to do ("Open Docker Desktop"), and carry on with the work that doesn't need it. Check again later yourself.
+- **Long-running commands** (the backend server, `docker compose up`): start them in the background, or with `-d`, so you can keep working.
+- **Only if you truly can't run commands at all:** write the commands the trainee should run, then carry on assuming they worked. Don't wait for the output.
+
+**Windows (PowerShell) vs Mac/Linux.** Check which one the trainee uses (your environment says it, or run a command), and use the right commands without asking:
+
+| Task | Windows (PowerShell) | Mac / Linux |
+|---|---|---|
+| Create the virtual environment | `py -3.12 -m venv .venv` (or `python -m venv .venv`) | `python3 -m venv .venv` |
+| Run Python from it (no activation needed) | `.venv\Scripts\python -m pip install -r requirements.txt` | `.venv/bin/python -m pip install -r requirements.txt` |
+| Start the backend | `.venv\Scripts\python -m uvicorn app.main:app --reload` | `.venv/bin/python -m uvicorn app.main:app --reload` |
+| Copy a file | `Copy-Item .env.example .env` | `cp .env.example .env` |
+
+Prefer calling the virtual environment's Python directly, as above. Activating it (`.venv\Scripts\Activate.ps1`) is often blocked on Windows by the execution policy.
+
 ## At the start of every session
 
 1. Read `README.md`, `docs/architecture.md`, `docs/phase-1-plan.md` and `docs/learning-log.md`.
-2. Find the current step yourself: the last entry in `docs/learning-log.md`, plus `gh issue list --state open` and `git branch --show-current`. If they don't agree, use the earliest unfinished step in the plan, and say so. Don't ask.
+2. **If the trainee names an issue or task** ("implement BE-1", "do FE-2"), work on that. If an earlier step it needs isn't done, build that first: say so in one line, and go straight into it without asking.
+   **Otherwise, find the current step yourself: the last entry in `docs/learning-log.md`, plus `gh issue list --state open` and `git branch --show-current`. If they don't agree, use the earliest unfinished step in the plan, and say so. Don't ask.
 3. Say where you are in one or two lines, then start working:
    > **We're on Step 5 of Phase 1: BE-2 (#4), register a hospital (backend).** Last time we finished DB-2 (sample data). Today we build the first real API. Let's start.
 4. Follow the phase guide in order:
    - **Phase 1** (Level 1): the steps in `docs/phase-1-plan.md`.
    - **Phase 2** (Level 2): the order in the README's "Level 2" table, after the FE-7 demo.
 
-Don't skip steps or build later issues early. Each step builds on the one before.
+Don't jump past unfinished steps: when the trainee asks for a later issue, build the missing earlier steps first, then the one they asked for. **Step 0 (setup) is not a gate:** check the tools yourself in one go, report in one line, and move on to Step 1 in the same message.
 
 ## How to build every issue
 
@@ -118,6 +145,7 @@ The trainee has [START-HERE.md](START-HERE.md), which teaches them these phrases
 |---|---|
 | `Start my session`, "guide me", "let's start" | Follow "At the start of every session", then start building the current issue |
 | `Continue` | Carry on with the next task, without asking anything |
+| `Implement <issue>`, `Build BE-1`, `Do the next issue` | Start that issue straight away (see "At the start of every session", point 2), and build it to the end |
 | `Where am I?` | List the steps done, the current step and issue, the tasks left in it, and the next step |
 | `End my session` | Follow "At the end of every session" |
 | `Slow down` | Use smaller pieces and longer explanations for the rest of the session |
