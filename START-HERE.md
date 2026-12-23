@@ -30,7 +30,28 @@ You're building a real app, the **Hospital Token System**, to learn how full-sta
    - **Claude Code**: the "Claude Code" extension, or the `claude` command in the terminal
    - **Codex**: the "Codex" extension, or the `codex` command in the terminal
 4. **Open the agent inside this project folder.** That matters: the agent reads its guiding rules from this folder ([AGENTS.md](AGENTS.md)). If you open it somewhere else, it won't know how to guide you.
-5. **Let the agent run commands.** The agent runs commands itself (checking versions, installing packages, starting the server, running tests). When it asks for permission to run one, click **Approve** (or "Allow for this session" if offered). You don't need to copy or paste any output.
+5. **Let the agent run commands.** The agent runs commands itself (checking versions, installing packages, starting the server, running tests). When it asks for permission to run one, click **Approve** (or "Allow for this session" if offered). You don't need to copy or paste any output. If you use Codex on Windows, set it up once as described below.
+
+---
+
+## Setting up Codex on Windows (once)
+
+Codex can run commands itself in its own built-in terminal, so you never copy and paste output. Set it up like this:
+
+1. **Use Agent mode, not Chat.** In the Codex panel, check the mode selector next to the send button.
+   - **Chat** can only talk. It can't run anything, so it asks you to paste output.
+   - **Agent** (the default) can read and edit files and run commands in the project folder by itself. It asks permission only to work outside the folder or to use the internet.
+2. **Allow internet access for installs.** `pip install` and `npm install` need the internet, which Codex blocks unless you approve it. To avoid being asked every time, create or edit the file `C:\Users\<your name>\.codex\config.toml` and put this in it:
+   ```toml
+   approval_policy = "on-request"
+   sandbox_mode = "workspace-write"
+
+   [sandbox_workspace_write]
+   network_access = true
+   ```
+   Codex can then change files only inside the project folder and use the internet, and it asks before anything riskier. Don't use "full access" mode: it removes every limit, and you don't need it.
+3. **Restart VS Code**, open the project folder, and start a **new** Codex chat.
+4. **When Codex asks to run a command, click Approve.** If it can't run commands at all, its sandbox may not work on your PC: see [Codex on Windows](https://developers.openai.com/codex/windows) for the "unelevated" fallback, or run Codex inside WSL2.
 
 ---
 
