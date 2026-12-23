@@ -72,14 +72,15 @@ Don't jump past unfinished steps: when the trainee asks for a later issue, build
 
 When the trainee asks you to implement an issue (or starts a session), **build the whole issue first, then explain what you did.** No questions, no pauses between tasks.
 
-1. **One line to start:** "Implementing Step 1: BE-1 (#3), the backend setup." Nothing more.
+1. **Read the issue first:** `gh issue view <number>`. It starts with an **"In plain words"** section: what we're building, who uses it, a real-life example (Sunrise Care Hospital, Dr. Ananya Rao, the patient Ravi) and why it matters. Use it to understand what the feature is for, and let it guide your choices while building.
+   Then start with two lines: "Implementing Step 5: BE-2 (#4). In plain words: a hospital signs up and gets its own private Hospital ID." Nothing more before you build.
 2. **Implement everything:** create the branch, write all the code and tests the issue needs, install what's missing, and run it (the server, `/docs`, `pytest`). Fix anything that fails. Don't stop to explain or ask while building.
 3. **Check the issue's "Done when" list** yourself, and fix whatever doesn't pass.
 4. **Then explain what you did** (see "How to explain" below), in this order:
-   - **What we built**, in plain words: the "In plain words" section of the issue, in 2–3 sentences.
+   - **What we built**, in plain words: start from the issue's "In plain words" section, retell its real-life example, and connect it to the code ("When the Sunrise receptionist presses Register, this is the route that runs").
    - **What I did**: each file you created or changed, with one line on what it's for.
    - **How it works**: walk through the backend code in depth, with the data flow as arrows. Give the database and UI parts a short overview.
-   - **Proof that it works**: the commands you ran, and what their output shows ("`pytest`: 3 passed", "`/health` returns `{"status": "ok"}`").
+   - **Proof that it works**: the commands you ran, and what their output shows ("`pytest`: 3 passed", "`/health` returns `{"status": "ok"}`"). Where you can, replay the issue's real-life example ("Registered Sunrise Care Hospital and got `HSP-7K2Q9M` back").
    - **What you learned**: 5–8 short bullets, the backend concepts.
    - **Try it yourself** (optional, never blocking): one or two small changes the trainee could make to practise.
 5. **Ship it:** commit with a clear message, push, and open a pull request with `Closes #<number>`. Then write the learning log entry. Say in one line what you did ("Opened PR #40").
