@@ -36,11 +36,13 @@ Do this for every step, from step 1 to the end:
 
 **Install:** Git, VS Code, Python 3.12, Node.js 20 (LTS), Docker Desktop, and the GitHub CLI (`gh`).
 
-**Start a database for development** (one command; you'll replace it with Docker Compose in step 12):
+**Start the database and pgAdmin** (one command, from the project folder, with Docker Desktop running):
 
 ```bash
-docker run --name hts-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=hospital_tokens -p 5432:5432 -d postgres:16
+docker compose up -d
 ```
+
+This starts **PostgreSQL** (the database) and **pgAdmin** (a web page for looking at the data) at http://localhost:5050. Log in with `admin@hospitaltokens.com` / `admin`. The full guide is [docs/docker.md](docker.md).
 
 **Learn first**
 
@@ -102,7 +104,7 @@ docker run --name hts-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=hospital_t
 
 **You'll understand:** how Python classes become database tables, and why we change tables through migrations instead of by hand.
 
-**Check:** open the database with `psql` or a VS Code extension and look at the tables you made.
+**Check in pgAdmin:** open http://localhost:5050 → **Servers → Hospital tokens → Databases → hospital_tokens → Schemas → public → Tables**. You should see `hospitals`, `doctors`, `patients` and `tokens`. ([How to use pgAdmin](docker.md#seeing-the-data-in-pgadmin))
 
 ---
 
@@ -115,6 +117,8 @@ docker run --name hts-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=hospital_t
 **Build:** `scripts/seed.py`, using the model classes. Running it twice must not create duplicates.
 
 **You'll understand:** how to write and read rows from Python, and why "run it twice safely" matters.
+
+**Check in pgAdmin:** right-click `hospitals` and then `doctors` → **View/Edit Data → All Rows**. You should see 2 hospitals and 7 doctors. Run the seed script again, refresh, and check the counts didn't change.
 
 ---
 
@@ -227,7 +231,7 @@ docker run --name hts-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=hospital_t
 - [Docker: Get started](https://docs.docker.com/get-started/) (images, containers, Dockerfile)
 - [Docker Compose](https://docs.docker.com/compose/) (several containers together, volumes, `depends_on` with a healthcheck)
 
-**Build:** both Dockerfiles and `docker-compose.yml`. Stop the `hts-db` container from step 0, because Compose now runs the database.
+**Build:** `docker-compose.yml` and both Dockerfiles already exist (see [docs/docker.md](docker.md)). Finish them: remove the `profiles` lines so `docker compose up -d` starts all four services, run the migrations when the backend starts, and check the data survives a restart.
 
 **You'll understand:** how one command can start the whole system on any computer.
 

@@ -32,6 +32,21 @@ flowchart LR
 | Infra | Docker Compose; GitHub Actions in Level 2 | One command to run everything; automatic checks on every pull request |
 | Level 2 extras | JWT login, TanStack Query, SSE or WebSockets, Vitest, Playwright | What real apps add on top |
 
+## Run it with Docker
+
+```bash
+docker compose up -d                          # database + pgAdmin (works today)
+docker compose --profile app up -d --build    # + backend and frontend (after BE-1 and FE-1)
+```
+
+| Open | Address |
+|---|---|
+| pgAdmin (see the data) | http://localhost:5050 (login `admin@hospitaltokens.com` / `admin`) |
+| Backend API docs | http://localhost:8000/docs |
+| Frontend | http://localhost:5173 |
+
+Step-by-step guide, including how to view tables in pgAdmin: [docs/docker.md](docs/docker.md).
+
 ## How it works
 
 1. A hospital registers and receives a Hospital ID, such as `HSP-7K2Q9M`.
@@ -95,7 +110,7 @@ The backend is a **modular monolith**: one FastAPI app and one database, split i
 ```
 hospital-token-system/
 ├── docs/architecture.md            # how the modules fit together, and the rules
-├── docker-compose.yml              # INF-1: starts db, backend and frontend
+├── docker-compose.yml              # starts PostgreSQL, pgAdmin, backend and frontend (docs/docker.md)
 ├── backend/                        # FastAPI (Python)
 │   ├── app/
 │   │   ├── main.py                 # BE-1: creates the app, plugs in each module's routes
