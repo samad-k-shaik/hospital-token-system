@@ -136,5 +136,5 @@ A request flows **router → service → repository → database**. Modules depe
 
 - Create one branch for each issue, such as `be-2-register-hospital`.
 - Open a pull request with `Closes #<issue number>`. A teammate reviews it before merge.
-- You may use AI tools, but you must be able to explain the code you submit. AI agents (Codex, Claude) follow [AGENTS.md](AGENTS.md): they teach step by step, the trainee writes all backend code, and progress is kept in [docs/learning-log.md](docs/learning-log.md).
+- You may use AI tools, but you must be able to explain the code you submit. AI agents (Codex, Claude) follow [AGENTS.md](AGENTS.md): they build each issue step by step and explain it as they go (the backend in depth, the database and UI as an overview), and progress is kept in [docs/learning-log.md](docs/learning-log.md).
 - Never commit passwords or `.env` files.
