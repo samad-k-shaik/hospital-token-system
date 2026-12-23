@@ -1,6 +1,6 @@
 # Start here: your guide to learning with an AI agent
 
-Welcome! This file explains how to learn full stack in this project, with an AI agent (Codex or Claude) as your tutor.
+Welcome! This file explains how to learn full stack in this project, with an AI agent (Codex or Claude) as your guide.
 
 ## Your goal
 
@@ -8,11 +8,11 @@ You're building a real app, the **Hospital Token System**, to learn how full-sta
 
 | Part | How deeply you learn it |
 |---|---|
-| **Backend** (Python, FastAPI) | **Completely.** You write every line yourself. |
-| **Database** (PostgreSQL) | An overview. You understand the tables and how they connect. |
-| **Frontend** (React) | An overview. You understand how a page gets data from the backend. |
+| **Backend** (Python, FastAPI) | **In depth.** This is your main goal. |
+| **Database** (PostgreSQL) | An overview: what the tables are and how they connect. |
+| **Frontend** (React) | An overview: how a page gets data from the backend. |
 
-The agent is your **teacher, not your typist**. It explains, gives hints and checks your work, but it won't write the backend for you, because that's the part you're here to learn.
+**How it works:** the agent builds the app step by step and explains each step as it goes. It explains the backend in depth, and the database and frontend briefly. Your job is to **read the explanations, run the code, and ask whenever something isn't clear**. Whenever you want to practise, you can write a piece yourself and the agent reviews it.
 
 ---
 
@@ -29,7 +29,7 @@ The agent is your **teacher, not your typist**. It explains, gives hints and che
 3. **Install an AI agent in VS Code.** Use either one:
    - **Claude Code**: the "Claude Code" extension, or the `claude` command in the terminal
    - **Codex**: the "Codex" extension, or the `codex` command in the terminal
-4. **Open the agent inside this project folder.** That matters: the agent reads the teaching rules from this folder ([AGENTS.md](AGENTS.md)). If you open it somewhere else, it won't know how to guide you.
+4. **Open the agent inside this project folder.** That matters: the agent reads its guiding rules from this folder ([AGENTS.md](AGENTS.md)). If you open it somewhere else, it won't know how to guide you.
 
 ---
 
@@ -41,58 +41,51 @@ The agent is your **teacher, not your typist**. It explains, gives hints and che
    git pull
    ```
 2. Open the agent and type: **`Start my session`**
-3. The agent tells you which step you're on and what you'll learn today. Then it guides you one small task at a time.
-4. Work through the step together. Use the phrases below whenever you need help.
-5. When you're finished for the day, type: **`End my session`**. The agent sums up what you learned and writes it in [docs/learning-log.md](docs/learning-log.md), so next time it knows where you stopped.
+3. The agent tells you which step you're on, then starts building it, one small task at a time. After each task it explains what it wrote and why.
+4. **Read each explanation as it comes.** The agent keeps going through the tasks by itself. If something isn't clear, ask at any time (see the phrases below). After it answers, type `Continue` to carry on.
+5. At the end of each issue, the agent sums up what you learned, suggests a small exercise to try yourself, and opens a pull request for review.
+6. When you're finished for the day, type: **`End my session`**. The agent writes a short entry in [docs/learning-log.md](docs/learning-log.md), so next time it knows where you stopped.
 
 ---
 
 ## What to say to the agent
 
-Type these phrases exactly, or in your own words. The agent knows what each one means.
+Type these phrases exactly, or in your own words.
 
-### Starting and finishing
-
-| Type this | What the agent does |
-|---|---|
-| `Start my session` | Reads your progress, tells you the step and issue you're on, and plans today's work |
-| `Where am I?` | Shows your progress: steps done, the current step, and what's next |
-| `End my session` | Sums up what you learned and writes the learning log entry for you to check |
-
-### Learning
+### Moving through the work
 
 | Type this | What the agent does |
 |---|---|
-| `Explain <topic> simply` | Explains it in plain words, with a small example. For example: `Explain dependencies in FastAPI simply` |
+| `Start my session` | Finds your current step and starts building it |
+| `Continue` | Carries on building, after a question or a break |
+| `Slow down` | Uses smaller pieces and longer explanations |
+| `Where am I?` | Shows your progress: steps done, the current step, what's next |
+| `End my session` | Sums up what you learned and writes the learning log entry |
+
+### Understanding
+
+| Type this | What the agent does |
+|---|---|
+| `Explain <topic> simply` | Explains it in plain words with a small example. For example: `Explain dependencies in FastAPI simply` |
 | `Explain it another way` | Explains the same thing differently, if the first explanation didn't click |
 | `Why do we do it this way?` | Explains the reason behind the design or the rule |
-| `What does this line do?` | Explains the selected or pasted code line by line |
+| `What does this line do?` | Explains the selected or pasted code, line by line |
 | `Show me the flow` | Draws the path of a request, such as `browser → router → service → repository → database` |
-| `Quiz me` | Asks you 3 questions to check that you understood |
+| `Quiz me` | Asks you 3 questions, to check that you understood |
 
-### Writing code (backend)
-
-| Type this | What the agent does |
-|---|---|
-| `What should I do next?` | Tells you the next small task and what it needs |
-| `Give me a hint` | Gives you the next hint. Each time you ask, the hint gets a little stronger |
-| `Show me an example` | Shows a similar example from a different topic (like a "books" API), so you can apply the idea yourself |
-| `Review my code` | Looks at what you wrote: first what's good, then questions that help you find problems |
-| `I'm done with this task` | Checks your work, helps you run it and test it, then moves to the next task |
-
-### When something breaks
+### Practising
 
 | Type this | What the agent does |
 |---|---|
-| `I got this error:` + paste the error | Teaches you how to read the error and find the cause. It helps you fix it, but doesn't just fix it for you |
-| `It doesn't work and I don't know why` | Helps you debug step by step: what you expected, what happened, where to look |
+| `Let me write this one` | Tells you exactly what the next task needs, lets you write it, then reviews your code |
+| `Review my code` | Checks what you wrote: what's good, what to fix, and why |
+| `I got this error:` + paste the error | Explains what the error means, fixes it, and explains the fix |
 
 ### Git and pull requests
 
 | Type this | What the agent does |
 |---|---|
-| `Help me commit` | Explains what to commit, and helps you write a good commit message |
-| `Help me open a pull request` | Walks you through pushing your branch and opening a PR with `Closes #<issue>` |
+| `Help me open a pull request` | Pushes your branch and opens a pull request, explaining each command |
 
 ---
 
@@ -100,42 +93,37 @@ Type these phrases exactly, or in your own words. The agent knows what each one 
 
 | It won't | Why |
 |---|---|
-| Write the backend code for you | You learn by writing it. If you're stuck, ask for a hint: it will help you step by step |
-| Skip a step or start a later issue | Each step builds on the one before. Skipping leaves gaps you'll feel later |
-| Push to `main` or merge pull requests | A teammate reviews your work first. You run git yourself, so you learn it |
-
-The agent **will** write frontend and database code with you, and explain it at overview level. You should still be able to say what it does.
+| Skip a step or build a later issue early | Each step builds on the one before. Skipping leaves gaps you'll feel later |
+| Push to `main` or merge pull requests | Every change is reviewed in a pull request first |
+| Commit passwords or `.env` files | Secrets must never go on GitHub |
 
 ---
 
 ## Tips for learning well
 
-- **Try first.** Spend 15–20 minutes on a problem before asking for a hint. Struggling a little is how you learn.
-- **Type code yourself.** Don't copy and paste, even from examples. Typing makes you read every line.
+- **Read every explanation.** The code is the agent's; the understanding has to be yours.
+- **Run things yourself.** Open `http://localhost:8000/docs` and try the API you just built.
 - **Ask "why" often.** Knowing why matters more than knowing how.
-- **Read error messages slowly.** They usually say exactly what's wrong, and where.
-- **Explain it back.** If you can explain something to the agent in your own words, you've learned it.
-- **Small steps.** Run your code after every small change, not after an hour of writing.
+- **Do the "try it yourself" exercises** at the end of each issue. Changing working code is the fastest way to understand it.
+- **Explain it back.** Once a week, try to explain a feature from the button click to the database in your own words.
 
 ---
 
-## Example: your first session
+## Example: a session
 
 > **You:** Start my session
 >
-> **Agent:** We're on **Step 0 of Phase 1: set up your computer and learn the basics.** No issue yet. Today we'll install the tools and learn how a browser talks to a server. Let's start with HTTP…
+> **Agent:** We're on **Step 5 of Phase 1: BE-2 (#4), register a hospital.** Today we build the first real API. Tasks: 1. schemas, 2. repository, 3. service, 4. router, 5. tests, 6. pull request.
 >
-> **You:** Explain status codes simply
+> **Step 5 · BE-2 (#4) · Task 1 of 6: the schemas.** A schema describes what the API accepts and returns… *(code)* … What this teaches: Pydantic checks the input for us, so a missing phone number returns 422 before our code even runs…
 >
-> **Agent:** A status code is a 3-digit number the server sends back to say how it went. 200 means OK, 404 means "not found"…
+> **You:** Why do we do it this way?
 >
-> **You:** Quiz me
+> **Agent:** Because if each layer checked input differently… *(explanation)*
 >
-> **Agent:** 1. What does 401 mean? 2. …
+> **You:** Continue
 >
-> **You:** End my session
->
-> **Agent:** Today you installed the tools and learned HTTP methods and status codes. Here's the learning log entry; please check it…
+> **Agent:** Task 2 of 6: the repository…
 
 ---
 
@@ -148,4 +136,4 @@ The agent **will** write frontend and database code with you, and explain it at 
 | Your progress | [docs/learning-log.md](docs/learning-log.md) |
 | Tasks | [GitHub issues](https://github.com/samad-k-shaik/hospital-token-system/issues) |
 | What the pages look like | [Mockups](https://claude.ai/artifact/9agziaLNRX2XzQDEf8zY3M) (ask the repo owner for access) |
-| The agent's teaching rules | [AGENTS.md](AGENTS.md) |
+| The agent's rules | [AGENTS.md](AGENTS.md) |
