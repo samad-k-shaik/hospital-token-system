@@ -21,4 +21,4 @@ Copy this for each session:
 ### Not started · Step 0
 
 - **Done:** nothing yet
-- **Next:** Step 0 in `docs/phase-1-plan.md`: set up the computer and learn the basics
+- **Next:** the agent checks the tools (Step 0) in one go, then starts Step 1: BE-1 (#3)
