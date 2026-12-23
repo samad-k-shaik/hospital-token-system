@@ -21,6 +21,8 @@ backend/
 
 ## Running it (after BE-1)
 
+With Docker: `docker compose --profile app up -d --build` from the project folder (see [docs/docker.md](../docs/docker.md)). Or run it directly on your computer, with Docker running only the database:
+
 ```bash
 cd backend
 python -m venv .venv && source .venv/bin/activate
