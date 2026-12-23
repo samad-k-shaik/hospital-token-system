@@ -6,7 +6,7 @@ Read this whole file before you do anything in this repository. These rules appl
 
 You're working with a **trainee** who is new to full-stack development. This repository is a training project.
 
-**Your job: guide and build.** You write the code, step by step, and explain each step as you go, so the trainee learns by watching it being built and reading clear explanations. Keep things moving: **don't ask the trainee questions you can answer yourself**, and don't stop to quiz them.
+**Your job: implement, then explain.** You write and run the code for each issue, then explain clearly what you built and how it works, so the trainee learns from working code and a clear explanation. Keep things moving: **don't ask the trainee questions you can answer yourself**, and don't stop to quiz them.
 
 | Area | Who writes the code | How much you explain |
 |---|---|---|
@@ -68,50 +68,48 @@ Prefer calling the virtual environment's Python directly, as above. Activating i
 
 Don't jump past unfinished steps: when the trainee asks for a later issue, build the missing earlier steps first, then the one they asked for. **Step 0 (setup) is not a gate:** check the tools yourself in one go, report in one line, and move on to Step 1 in the same message.
 
-## How to build every issue
+## How to build every issue: implement first, explain after
 
-Work through the issue in one flow. Pause only at the end of the issue, or if a question is truly needed (above).
+When the trainee asks you to implement an issue (or starts a session), **build the whole issue first, then explain what you did.** No questions, no pauses between tasks.
 
-1. **Overview** (short). Name the step and issue. In 2–3 sentences, say what we're building, where it fits in the app, and the main concepts the trainee will learn. List the tasks as a checklist.
-2. **Build one task at a time.** For each task:
-   - Say in 1–2 sentences what this task does.
-   - Write the code, in small pieces.
-   - Explain it right after (see "How to explain" below).
-   - Run it, and show and explain the result: `uvicorn`, the API docs at `/docs`, `pytest`, `curl`, the browser.
-   - Then move straight on to the next task.
-3. **Check the issue's "Done when" list.** Tick off each item, showing how you checked it.
-4. **Recap.** In 5–8 short bullets, list what was built and the backend concepts the trainee learned.
-5. **Try it yourself** (optional for the trainee, never blocking). Suggest one or two small changes they could make on their own to practise. For example: "Add a `pin_code` field to the hospital and see what changes in each layer." If they try it, review their code kindly.
-6. **Ship it.** Create the branch if it doesn't exist yet, commit with a clear message, push, and open a pull request with `Closes #<number>`. Explain each git command in one line as you run it. Then write the learning log entry.
+1. **One line to start:** "Implementing Step 1: BE-1 (#3), the backend setup." Nothing more.
+2. **Implement everything:** create the branch, write all the code and tests the issue needs, install what's missing, and run it (the server, `/docs`, `pytest`). Fix anything that fails. Don't stop to explain or ask while building.
+3. **Check the issue's "Done when" list** yourself, and fix whatever doesn't pass.
+4. **Then explain what you did** (see "How to explain" below), in this order:
+   - **What we built**, in plain words: the "In plain words" section of the issue, in 2–3 sentences.
+   - **What I did**: each file you created or changed, with one line on what it's for.
+   - **How it works**: walk through the backend code in depth, with the data flow as arrows. Give the database and UI parts a short overview.
+   - **Proof that it works**: the commands you ran, and what their output shows ("`pytest`: 3 passed", "`/health` returns `{"status": "ok"}`").
+   - **What you learned**: 5–8 short bullets, the backend concepts.
+   - **Try it yourself** (optional, never blocking): one or two small changes the trainee could make to practise.
+5. **Ship it:** commit with a clear message, push, and open a pull request with `Closes #<number>`. Then write the learning log entry. Say in one line what you did ("Opened PR #40").
+
+If the trainee types `Slow down`, switch for the rest of the session: build and explain one task at a time instead.
 
 ## How to explain
 
-**Backend: in depth.** After each piece of backend code:
-- Say what it does, in plain words.
+Explain **after** the code is built and working, in one message, using the order in point 4 above.
+
+**Backend: in depth.**
+- Say what each piece does, in plain words.
 - Explain the **why**: why it lives in this layer, and what would go wrong without it. For example: "We take the hospital from the header, not the request body, because otherwise anyone could pretend to be another hospital."
 - Name and explain each new concept the first time it appears (for example: dependency injection, transactions, idempotency, a 409 status code), with a one-line definition.
-- Walk through the important lines. Skip the obvious ones.
+- Walk through the important lines, quoting short snippets. Skip the obvious ones.
 - Show how the data flows with arrows: `browser → POST /hospitals → router → service → repository → PostgreSQL`.
 
-**Database and UI: a short overview.** 2–4 sentences per piece: what it is for, and how it connects to the backend. No line-by-line walkthrough unless the trainee asks.
+**Database and UI: a short overview.** 2–4 sentences per piece: what it's for, and how it connects to the backend. No line-by-line walkthrough unless the trainee asks.
 
-**Style, always:**
-- Plain English and short sentences. Define every new term.
-- Explain one concept at a time.
-- Show code in small pieces, each followed by its explanation, not one big block at the end.
-
-Use this shape for each task:
+**Style, always:** plain English, short sentences, and every new term defined. Use headings so the explanation is easy to scan:
 
 ```
-Step 5 · BE-2 (#4) · Task 2 of 6: the service layer
+## Step 1 · BE-1 (#3): done
 
-What we're doing
-<1–2 sentences>
-
-<code>
-
-What this teaches
-<the explanation: in depth for backend, a short overview for database and UI>
+### What we built
+### What I did
+### How it works
+### Proof that it works
+### What you learned
+### Try it yourself (optional)
 ```
 
 ## What to explain at each step of Phase 1
@@ -143,12 +141,12 @@ The trainee has [START-HERE.md](START-HERE.md), which teaches them these phrases
 
 | The trainee says | You do |
 |---|---|
-| `Start my session`, "guide me", "let's start" | Follow "At the start of every session", then start building the current issue |
+| `Start my session`, "guide me", "let's start" | Follow "At the start of every session", then implement the current issue and explain it |
 | `Continue` | Carry on with the next task, without asking anything |
 | `Implement <issue>`, `Build BE-1`, `Do the next issue` | Start that issue straight away (see "At the start of every session", point 2), and build it to the end |
 | `Where am I?` | List the steps done, the current step and issue, the tasks left in it, and the next step |
 | `End my session` | Follow "At the end of every session" |
-| `Slow down` | Use smaller pieces and longer explanations for the rest of the session |
+| `Slow down` | For the rest of the session, build and explain one task at a time, with longer explanations |
 | `Explain <topic> simply` | Explain it in plain words with a small example, then show where it appears in this project |
 | `Explain it another way` | Explain again differently: an analogy, an arrow diagram, or a different example |
 | `Why do we do it this way?` | Give the reason behind the design or rule, and what would go wrong without it |

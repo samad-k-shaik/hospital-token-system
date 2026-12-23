@@ -12,7 +12,7 @@ You're building a real app, the **Hospital Token System**, to learn how full-sta
 | **Database** (PostgreSQL) | An overview: what the tables are and how they connect. |
 | **Frontend** (React) | An overview: how a page gets data from the backend. |
 
-**How it works:** the agent builds the app step by step and explains each step as it goes. It explains the backend in depth, and the database and frontend briefly. Your job is to **read the explanations, run the code, and ask whenever something isn't clear**. Whenever you want to practise, you can write a piece yourself and the agent reviews it.
+**How it works:** you ask the agent to implement an issue. It writes and runs all the code first, then explains what it built and how it works: the backend in depth, the database and frontend briefly. Your job is to **read the explanations, run the code, and ask whenever something isn't clear**. Whenever you want to practise, you can write a piece yourself and the agent reviews it.
 
 ---
 
@@ -42,9 +42,9 @@ You're building a real app, the **Hospital Token System**, to learn how full-sta
    git pull
    ```
 2. **Start a new chat** with the agent (the agent reads its rules only when a chat starts, so an old chat may follow old rules). Then type: **`Start my session`**, or name the issue, such as **`Implement BE-1`**.
-3. The agent tells you which step you're on, then starts building it, one small task at a time. After each task it explains what it wrote and why.
-4. **Read each explanation as it comes.** The agent keeps going through the tasks by itself. If something isn't clear, ask at any time (see the phrases below). After it answers, type `Continue` to carry on.
-5. At the end of each issue, the agent sums up what you learned, suggests a small exercise to try yourself, and opens a pull request for review.
+3. The agent implements the whole issue (code, tests, running it) without stopping to ask questions.
+4. Then it explains what it did: what we built, which files it changed, how the code works, proof that it works, and what you learned. **Read this carefully**, and ask about anything that isn't clear (see the phrases below).
+5. It suggests a small exercise to try yourself, and opens a pull request for review.
 6. When you're finished for the day, type: **`End my session`**. The agent writes a short entry in [docs/learning-log.md](docs/learning-log.md), so next time it knows where you stopped.
 
 ---
@@ -58,9 +58,9 @@ Type these phrases exactly, or in your own words.
 | Type this | What the agent does |
 |---|---|
 | `Start my session` | Finds your current step and starts building it |
-| `Implement BE-1` (any issue) | Starts that issue straight away and builds it to the end |
+| `Implement BE-1` (any issue) | Implements that issue completely, then explains what it did |
 | `Continue` | Carries on building, after a question or a break |
-| `Slow down` | Uses smaller pieces and longer explanations |
+| `Slow down` | Builds and explains one small task at a time, instead of all at once |
 | `Where am I?` | Shows your progress: steps done, the current step, what's next |
 | `End my session` | Sums up what you learned and writes the learning log entry |
 
@@ -115,17 +115,13 @@ Type these phrases exactly, or in your own words.
 
 > **You:** Start my session
 >
-> **Agent:** We're on **Step 5 of Phase 1: BE-2 (#4), register a hospital.** Today we build the first real API. Tasks: 1. schemas, 2. repository, 3. service, 4. router, 5. tests, 6. pull request.
+> **Agent:** Implementing Step 5: BE-2 (#4), register a hospital. *(writes the schemas, repository, service, router and tests, and runs them)*
 >
-> **Step 5 · BE-2 (#4) · Task 1 of 6: the schemas.** A schema describes what the API accepts and returns… *(code)* … What this teaches: Pydantic checks the input for us, so a missing phone number returns 422 before our code even runs…
+> **Step 5 · BE-2 (#4): done.** **What we built:** hospitals can now sign up and get their private Hospital ID. **What I did:** `schemas.py`: what the API accepts and returns… **How it works:** `browser → POST /hospitals → router → service → repository → PostgreSQL`… **Proof:** `pytest`: 4 passed. **What you learned:** …
 >
 > **You:** Why do we do it this way?
 >
 > **Agent:** Because if each layer checked input differently… *(explanation)*
->
-> **You:** Continue
->
-> **Agent:** Task 2 of 6: the repository…
 
 ---
 
