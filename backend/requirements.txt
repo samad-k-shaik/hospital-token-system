@@ -8,6 +8,6 @@ pydantic-settings
 
 # Tests
 pytest
-httpx
+httpx<0.29
 
 # Level 2 (L2-4): add bcrypt and pyjwt when you start the login work

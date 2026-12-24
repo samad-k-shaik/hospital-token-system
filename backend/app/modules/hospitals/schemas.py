@@ -1,7 +1,28 @@
-"""Request and response shapes.  Issue: BE-2 (#4), BE-3 (#5)
+"""Pydantic request and response models for hospital registration."""
+import re
+from pydantic import BaseModel, Field, field_validator
 
-- HospitalCreate:       name, city, phone (validate the phone)
-- HospitalRegistered:   id, hospital_id, name      (only returned once, at registration)
-- HospitalMe:           name, city                 (GET /hospital/me)
-- PublicHospital:       id, name, city             (never includes hospital_id)
-"""
+class HospitalCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=150)
+    city: str = Field(min_length=2, max_length=100)
+    phone: str = Field(min_length=7, max_length=30)
+    @field_validator("phone")
+    @classmethod
+    def phone_must_be_valid(cls, value: str) -> str:
+        if not re.fullmatch(r"[+0-9][0-9 ()-]{6,28}", value):
+            raise ValueError("phone must contain a valid phone number")
+        return value
+
+class HospitalRegistered(BaseModel):
+    id: int
+    hospital_id: str
+    name: str
+
+class HospitalMe(BaseModel):
+    name: str
+    city: str
+
+class PublicHospital(BaseModel):
+    id: int
+    name: str
+    city: str

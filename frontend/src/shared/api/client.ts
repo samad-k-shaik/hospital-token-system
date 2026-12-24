@@ -1,10 +1,78 @@
-// The ONE place that talks to the backend.  Issue: FE-1 (#11), FE-3 (#13)
-//
-// - base URL from import.meta.env.VITE_API_URL
-// - request<T>(path, { method, body, hospital: true }): Promise<T>
-//   (generic, so each feature's api.ts says what type it expects back)
-// - when hospital is true, add the X-Hospital-ID header from shared/hospitalSession.ts
-// - turn non-2xx answers into an Error with the status and the backend's message
-//
-// Level 2: one error shape for the UI (L2-1); Authorization: Bearer token instead of
-// X-Hospital-ID, and go to /login on 401 (L2-5).
+// The one place that calls fetch(). Every feature's api.ts uses request<T>().
+import { getHospitalId } from "../hospitalSession";
+
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+
+/** A failed request. status is 0 when the backend could not be reached. */
+export class ApiError extends Error {
+  readonly status: number;
+  /** For a 422: the backend's message for each wrong field, by field name. */
+  readonly fields: Record<string, string>;
+
+  constructor(status: number, message: string, fields: Record<string, string> = {}) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.fields = fields;
+  }
+}
+
+type RequestOptions = RequestInit & {
+  /** true for staff pages: sends the saved Hospital ID in the X-Hospital-ID header. */
+  hospital?: boolean;
+};
+
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { hospital, ...init } = options;
+  const headers = new Headers(init.headers);
+
+  // An ID passed in by the caller wins: that is how "Open your hospital" checks the typed ID.
+  if (hospital && !headers.has("X-Hospital-ID")) {
+    const id = getHospitalId();
+    if (id) headers.set("X-Hospital-ID", id);
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, { ...init, headers });
+  } catch {
+    throw new ApiError(0, "Can't reach the server. Please try again in a moment.");
+  }
+
+  if (!response.ok) throw await toApiError(response);
+  return (await response.json()) as T;
+}
+
+/** Sends data as JSON. */
+export function jsonBody(data: unknown): Pick<RequestInit, "headers" | "body"> {
+  return { headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) };
+}
+
+/** The text to show for anything caught in a catch block. */
+export function errorMessage(error: unknown, fallback = "Something went wrong. Please try again."): string {
+  return error instanceof ApiError ? error.message : fallback;
+}
+
+// FastAPI sends {"detail": "text"} for our own errors,
+// and {"detail": [{"loc": ["body", "phone"], "msg": "..."}]} for a 422 validation error.
+async function toApiError(response: Response): Promise<ApiError> {
+  const body: unknown = await response.json().catch(() => null);
+  const detail = isRecord(body) ? body.detail : undefined;
+
+  if (typeof detail === "string") return new ApiError(response.status, detail);
+
+  if (Array.isArray(detail)) {
+    const fields: Record<string, string> = {};
+    for (const item of detail) {
+      if (!isRecord(item) || !Array.isArray(item.loc) || typeof item.msg !== "string") continue;
+      fields[String(item.loc[item.loc.length - 1])] = item.msg.replace(/^Value error, /, "");
+    }
+    return new ApiError(response.status, "Please check the details and try again.", fields);
+  }
+
+  return new ApiError(response.status, "Something went wrong. Please try again.");
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}

@@ -1,5 +1,7 @@
-// API calls for opening a hospital.  Issue: FE-3 (#13)
-// getMyHospital(id) -> GET /hospital/me with X-Hospital-ID, returns { name, city } or throws on 401
-//
-// Types to define here (match the backend's schemas.py): HospitalMe
-// Level 2 (L2-7): replace them with the types generated from OpenAPI.
+import { request } from "../../shared/api/client";
+
+export type HospitalMe = { name: string; city: string };
+
+/** Checks this ID, whatever ID is already saved. */
+export const getMyHospital = (id: string) =>
+  request<HospitalMe>("/hospital/me", { hospital: true, headers: { "X-Hospital-ID": id } });

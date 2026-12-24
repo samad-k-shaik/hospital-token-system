@@ -1,8 +1,19 @@
-"""Business rules for hospitals.  Issue: BE-2 (#4), BE-3 (#5)
+"""Hospital business rules, including private ID generation."""
+import secrets
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+from . import repository
+from .schemas import HospitalCreate
 
-- generate_hospital_id(): "HSP-" + 6 random characters from the secrets module,
-  retried if it already exists
-- register_hospital(db, data) -> the new hospital with its Hospital ID
-- find_by_code(db, hospital_id) -> Hospital or None
-- get_hospital_by_id(db, id): used by the doctors module
-"""
+ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+def generate_hospital_id() -> str: return "HSP-" + "".join(secrets.choice(ALPHABET) for _ in range(6))
+def register_hospital(db: Session, data: HospitalCreate):
+    for _ in range(5):
+        hospital_id = generate_hospital_id()
+        if repository.get_by_code(db, hospital_id) is not None: continue
+        try:
+            hospital = repository.create(db, data.model_dump(), hospital_id); db.commit(); db.refresh(hospital); return hospital
+        except IntegrityError: db.rollback()
+    raise RuntimeError("could not create a unique Hospital ID")
+def find_by_code(db: Session, hospital_id: str): return repository.get_by_code(db, hospital_id)
+def get_hospital_by_id(db: Session, id: int): return repository.get_by_id(db, id)

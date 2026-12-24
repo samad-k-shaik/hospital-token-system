@@ -1,8 +1,6 @@
 # Runs the whole project with Docker. Full guide: docs/docker.md
 #
-#   docker compose up -d                      -> database + pgAdmin (works today)
-#   docker compose --profile app up -d --build  -> also the backend and frontend
-#                                               (once BE-1 and FE-1 are done)
+#   docker compose up -d --build              -> all four services
 #   docker compose down                       -> stop everything (data is kept)
 #
 # Open in the browser:
@@ -47,32 +45,30 @@ services:
 
   # FastAPI backend. Starts working after BE-1 (#3).
   backend:
-    profiles: ["app"]                # INF-1 (#18): remove this line once BE-1 and FE-1 are done
     build: ./backend
     environment:
       DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/hospital_tokens   # "db" is the service name above
-      CORS_ORIGINS: http://localhost:5173
+      CORS_ORIGINS: '["http://localhost:5173"]'
       TIMEZONE: Asia/Kolkata
     ports:
       - "8000:8000"
-    volumes:
-      - ./backend:/app               # your code changes show up without rebuilding
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     depends_on:
       db:
         condition: service_healthy
 
   # React frontend. Starts working after FE-1 (#11).
   frontend:
-    profiles: ["app"]                # INF-1 (#18): remove this line once BE-1 and FE-1 are done
     build: ./frontend
     environment:
       VITE_API_URL: http://localhost:8000   # the browser calls the backend on your computer
     ports:
       - "5173:5173"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules            # keeps the container's own packages
     depends_on:
       - backend
 

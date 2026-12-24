@@ -1,4 +1,4 @@
-"""Entry point: creates the FastAPI app.  Issue: BE-1 (#3)
+"""FastAPI application entry point for the first working backend.
 
 Run with:  uvicorn app.main:app --reload
 
@@ -16,3 +16,31 @@ What goes here (and nothing more):
 
 Keep business logic out of this file: it belongs in the modules.
 """
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.core.config import settings
+from app.modules.hospitals.router import router as hospitals_router
+from app.modules.doctors.router import staff_router, public_router
+from app.modules.booking.router import router as booking_router, staff_router as booking_staff_router
+
+
+app = FastAPI(title="Hospital Token System")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.include_router(hospitals_router)
+app.include_router(staff_router)
+app.include_router(public_router)
+app.include_router(booking_router)
+app.include_router(booking_staff_router)
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}

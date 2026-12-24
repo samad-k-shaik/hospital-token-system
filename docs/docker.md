@@ -27,7 +27,7 @@ Open **Docker Desktop** and wait until it says it's running. All commands below 
 docker compose up -d
 ```
 
-`-d` means "run in the background". The first time takes a few minutes, because Docker downloads PostgreSQL and pgAdmin.
+`-d` means "run in the background". The first time takes a few minutes, because Docker downloads the images. The backend runs `alembic upgrade head` before starting the API.
 
 Check that they're running:
 

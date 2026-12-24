@@ -1,8 +1,14 @@
-"""HTTP routes for hospitals.  Issue: BE-2 (#4), BE-3 (#5)
-
+"""HTTP routes for hospital registration."""
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.orm import Session
+from app.core.database import get_db
+from . import service
+from .dependencies import get_current_hospital
+from .schemas import HospitalCreate, HospitalMe, HospitalRegistered
 router = APIRouter(tags=["hospitals"])
-- POST /hospitals        register a hospital, return its Hospital ID
-- GET  /hospital/me      name and city of the calling hospital (uses get_current_hospital)
+@router.post("/hospitals", response_model=HospitalRegistered, status_code=status.HTTP_201_CREATED)
+def register(data: HospitalCreate, db: Session = Depends(get_db)): return service.register_hospital(db, data)
 
-Routes stay thin: read the request, call service.py, return a schema.
-"""
+@router.get("/hospital/me", response_model=HospitalMe)
+def hospital_me(hospital = Depends(get_current_hospital)):
+    return hospital

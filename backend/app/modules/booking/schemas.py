@@ -1,9 +1,23 @@
-"""Request and response shapes.  Issue: BE-6 (#8), BE-7 (#9)
+"""Public booking response shapes for BE-5."""
+from datetime import time
+from pydantic import BaseModel
+class PublicDoctor(BaseModel):
+    id:int; name:str; department:str; available_from:time; available_to:time; daily_token_limit:int; booking_open:bool; tokens_left:int; closed_reason:str|None=None
 
-- PublicDoctor:    id, name, department, timings, booking_open, tokens_left, closed_reason
-- BookingCreate:   doctor_id, patient_name, phone, age
-- BookingOut:      token_number, hospital_name, doctor_name, token_date
-- DoctorSummary:   doctor_id, doctor_name, booked, done, remaining
-- TokenOut:        id, token_number, patient_name, phone (partly hidden), created_at, status
-- TokenUpdate:     status: "done" | "cancelled"
-"""
+class BookingCreate(BaseModel):
+    doctor_id: int
+    patient_name: str
+    phone: str
+    age: int
+
+class BookingOut(BaseModel):
+    token_number: int
+    hospital_name: str
+    doctor_name: str
+    token_date: str
+class DoctorSummary(BaseModel):
+    doctor_id:int; doctor_name:str; booked:int; done:int; remaining:int
+class TokenOut(BaseModel):
+    id:int; token_number:int; patient_name:str; phone:str; created_at:str; status:str
+class TokenUpdate(BaseModel):
+    status:str

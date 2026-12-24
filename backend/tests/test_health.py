@@ -1,1 +1,12 @@
-"""GET /health returns {"status": "ok"}.  Issue: BE-1 (#3)"""
+"""Health endpoint tests for BE-1."""
+
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+
+def test_health_returns_ok() -> None:
+    response = TestClient(app).get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
