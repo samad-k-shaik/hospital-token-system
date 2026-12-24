@@ -27,4 +27,6 @@ class Token(Base):
     token_date: Mapped[date] = mapped_column(Date, nullable=False)
     token_number: Mapped[int] = mapped_column(Integer, nullable=False)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="booked", server_default="booked")
+    cancellation_code: Mapped[str | None] = mapped_column(String(64), nullable=True, unique=True)
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)

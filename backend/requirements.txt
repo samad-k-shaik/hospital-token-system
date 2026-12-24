@@ -1,5 +1,5 @@
 # Backend packages. Pin versions in BE-1 (for example fastapi==0.115.*).
-fastapi
+fastapi==0.115.6
 uvicorn[standard]
 sqlalchemy>=2
 alembic

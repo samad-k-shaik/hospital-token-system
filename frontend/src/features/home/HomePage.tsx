@@ -33,7 +33,7 @@ export default function HomePage() {
         </Link>
 
         <Link
-          to="/hospital/open"
+          to="/login"
           className="flex min-h-[220px] flex-col gap-4 rounded-2xl border border-line bg-white p-6 transition-colors hover:border-brand sm:p-8"
         >
           <span className="text-brand">
@@ -41,9 +41,9 @@ export default function HomePage() {
           </span>
           <span className="font-display text-[28px] leading-tight font-bold">I am a hospital</span>
           <span className="leading-normal text-muted">
-            Register your hospital, or open its pages with your Hospital ID.
+            Register your hospital, or sign in with your staff account.
           </span>
-          <span className="mt-auto font-semibold text-brand">Open hospital pages →</span>
+          <span className="mt-auto font-semibold text-brand">Staff login →</span>
         </Link>
       </div>
 

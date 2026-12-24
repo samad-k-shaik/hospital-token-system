@@ -39,7 +39,7 @@ export default function RegisteredCard({ hospital }: { hospital: HospitalRegiste
         <strong>Save this ID and keep it private.</strong> Anyone with it can open your hospital's pages. It works like
         a password.
       </Alert>
-      <ButtonLink to="/hospital/open" className="sm:self-start">
+      <ButtonLink to="/login" className="sm:self-start">
         Continue to my hospital →
       </ButtonLink>
     </section>

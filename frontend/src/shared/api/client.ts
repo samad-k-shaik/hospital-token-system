@@ -29,7 +29,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   const token = getAccessToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
-  // An ID passed in by the caller wins: that is how "Open your hospital" checks the typed ID.
+  // An ID passed by a legacy caller wins; staff authentication now uses JWTs.
   if (hospital && !headers.has("X-Hospital-ID")) {
     const id = getHospitalId();
     if (id) headers.set("X-Hospital-ID", id);

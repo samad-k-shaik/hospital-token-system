@@ -84,6 +84,16 @@ export default function DashboardPage() {
         </Button>
       </div>
 
+      {data && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <Stat label="Doctors" value={data.cards.length} />
+          <Stat label="Booked today" value={data.cards.reduce((total, card) => total + card.summary.booked, 0)} />
+          <Stat label="Completed" value={data.cards.reduce((total, card) => total + card.summary.done, 0)} />
+          <Stat label="Cancelled" value={data.cards.reduce((total, card) => total + card.summary.cancelled, 0)} />
+          <Stat label="Remaining" value={data.cards.reduce((total, card) => total + card.summary.remaining, 0)} />
+        </div>
+      )}
+
       {error && <Alert tone="error">{error}</Alert>}
       {!data && !error && <p className="text-muted">Loading today's tokens…</p>}
 
@@ -119,5 +129,14 @@ export default function DashboardPage() {
         />
       )}
     </main>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-2xl border border-line bg-white p-4 shadow-sm">
+      <p className="text-sm text-muted">{label}</p>
+      <p className="mt-1 font-display text-3xl font-bold text-brand-dark">{value}</p>
+    </div>
   );
 }

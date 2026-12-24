@@ -5,7 +5,8 @@ import { isPhone } from "../../shared/validation";
 import { registerHospital, type HospitalCreate, type HospitalRegistered } from "./api";
 import RegisteredCard from "./components/RegisteredCard";
 
-type Errors = Partial<Record<keyof HospitalCreate, string>>;
+type RegistrationForm = HospitalCreate & { email: string; password: string };
+type Errors = Partial<Record<keyof RegistrationForm, string>>;
 
 function validate(form: HospitalCreate): Errors {
   const errors: Errors = {};
@@ -16,13 +17,13 @@ function validate(form: HospitalCreate): Errors {
 }
 
 export default function RegisterPage() {
-  const [form, setForm] = useState<HospitalCreate>({ name: "", city: "", phone: "" });
+  const [form, setForm] = useState<HospitalCreate & { email: string; password: string }>({ name: "", city: "", phone: "", email: "", password: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const [registered, setRegistered] = useState<HospitalRegistered | null>(null);
 
-  function update(field: keyof HospitalCreate, value: string) {
+  function update(field: keyof RegistrationForm, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
@@ -34,10 +35,11 @@ export default function RegisterPage() {
     setErrors(found);
     setMessage("");
     if (Object.keys(found).length > 0) return;
+    if (form.password.length < 8) { setMessage("Password must be at least 8 characters."); return; }
 
     setSaving(true); // disables the button, so a double click can't register twice
     try {
-      setRegistered(await registerHospital(data));
+      setRegistered(await registerHospital(data, { email: form.email.trim(), password: form.password }));
     } catch (error) {
       if (error instanceof ApiError) setErrors(error.fields);
       setMessage(errorMessage(error));
@@ -85,6 +87,8 @@ export default function RegisterPage() {
             autoComplete="tel"
             onChange={(event) => update("phone", event.target.value)}
           />
+          <FormField label="Staff email" type="email" required value={form.email} autoComplete="email" onChange={(event) => update("email", event.target.value)} />
+          <FormField label="Staff password" type="password" required minLength={8} value={form.password} autoComplete="new-password" onChange={(event) => update("password", event.target.value)} />
           {message && <Alert tone="error">{message}</Alert>}
           <Button type="submit" disabled={saving}>
             {saving ? "Registering…" : "Register hospital"}

@@ -4,7 +4,7 @@ import type { DoctorInfo, DoctorSummary } from "../api";
 type Props = { summary: DoctorSummary; info?: DoctorInfo; selected: boolean; onSelect: () => void };
 
 export default function DoctorSummaryCard({ summary, info, selected, onSelect }: Props) {
-  const { booked, done, remaining } = summary;
+  const { booked, done, cancelled, remaining } = summary;
   const full = remaining === 0;
   const available = info?.is_available ?? true;
   const used = booked + done;
@@ -36,9 +36,10 @@ export default function DoctorSummaryCard({ summary, info, selected, onSelect }:
         )}
       </div>
 
-      <dl className="grid grid-cols-3 gap-2">
+      <dl className="grid grid-cols-4 gap-2">
         <Count label="Booked" value={booked} />
         <Count label="Done" value={done} />
+        <Count label="Cancelled" value={cancelled} />
         <Count
           label={info ? `Left of ${info.daily_token_limit}` : "Left"}
           value={remaining}

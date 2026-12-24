@@ -1,5 +1,6 @@
 """Public doctor availability rules for booking."""
 from datetime import date, datetime
+import secrets
 from zoneinfo import ZoneInfo
 from app.modules.doctors import service as doctor_service
 from app.modules.hospitals import service as hospital_service
@@ -28,15 +29,16 @@ def book_token(db, hospital_id: int, data: BookingCreate):
     if booked >= doctor.daily_token_limit: raise HTTPException(status_code=409, detail="Doctor has no tokens left")
     try:
         token = repository.create_patient_and_token(db, hospital_id, doctor.id, {"name":data.patient_name,"phone":data.phone,"age":data.age}, today)
-        db.commit(); return BookingOut(token_number=token.token_number,hospital_name=hospital_service.get_hospital_by_id(db,hospital_id).name,doctor_name=doctor.name,token_date=str(today))
+        token.cancellation_code = secrets.token_urlsafe(12)
+        db.commit(); return BookingOut(token_id=token.id,token_number=token.token_number,hospital_name=hospital_service.get_hospital_by_id(db,hospital_id).name,doctor_name=doctor.name,token_date=str(today),cancellation_code=token.cancellation_code)
     except Exception:
         db.rollback(); raise
 
 def hospital_summary(db, hospital_ref, token_date=None):
     token_date=token_date or datetime.now(ZoneInfo("Asia/Kolkata")).date(); result=[]
-    for doctor_id,name,booked,done in repository.summary_for_hospital(db,hospital_ref,token_date):
+    for doctor_id,name,booked,done,cancelled in repository.summary_for_hospital(db,hospital_ref,token_date):
         doctor=doctor_service.get_doctor(db,hospital_ref,doctor_id)
-        result.append({"doctor_id":doctor_id,"doctor_name":name,"booked":booked,"done":done,"remaining":max(doctor.daily_token_limit-booked-done,0)})
+        result.append({"doctor_id":doctor_id,"doctor_name":name,"booked":booked,"done":done,"cancelled":cancelled,"remaining":max(doctor.daily_token_limit-booked-done,0)})
     return result
 def doctor_tokens(db,hospital_ref,doctor_id,token_date=None):
     token_date=token_date or datetime.now(ZoneInfo("Asia/Kolkata")).date(); result=[]
@@ -49,6 +51,14 @@ def update_token_status(db,hospital_ref,token_id,status):
     if token is None: raise HTTPException(status_code=404,detail="Token not found")
     if token.status != "booked": raise HTTPException(status_code=409,detail="Only booked tokens can change status")
     token.status=status; db.commit(); return token
+def cancel_public_token(db, token_id, cancellation_code):
+    token = repository.get_public_token(db, token_id, cancellation_code)
+    if token is None: raise HTTPException(status_code=404, detail="Token or cancellation code not found")
+    if token.status != "booked": raise HTTPException(status_code=409, detail="Only booked tokens can be cancelled")
+    token.status = "cancelled"
+    token.cancelled_at = datetime.now(ZoneInfo("Asia/Kolkata"))
+    db.commit()
+    return token
 def now_serving(db,hospital_ref):
     rows=repository.summary_for_hospital(db,hospital_ref,datetime.now(ZoneInfo("Asia/Kolkata")).date())
     return {"hospital_id":hospital_ref,"doctors":[{"doctor_id":r[0],"doctor_name":r[1],"current_token":None} for r in rows]}

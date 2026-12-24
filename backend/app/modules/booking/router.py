@@ -8,7 +8,7 @@ from app.core.database import get_db
 from app.modules.hospitals import service as hospital_service
 from app.modules.auth.dependencies import get_current_staff_hospital
 from . import service
-from .schemas import BookingCreate, BookingOut, DoctorSummary, PublicDoctor, TokenOut, TokenUpdate
+from .schemas import BookingCreate, BookingOut, CancellationRequest, DoctorSummary, PublicDoctor, TokenOut, TokenUpdate
 router=APIRouter(prefix="/public",tags=["public"])
 @router.get("/hospitals/{hospital_id}/doctors",response_model=list[PublicDoctor])
 def public_doctors(hospital_id:int,db:Session=Depends(get_db)):
@@ -22,6 +22,12 @@ def book(data: BookingCreate, db: Session = Depends(get_db)):
     found = doctor_service.get_doctor(db, data.doctor_id)
     if found is None: return service.book_token(db, 0, data)
     return service.book_token(db, found.hospital_ref, data)
+
+@router.post("/tokens/{token_id}/cancel", response_model=TokenOut)
+def cancel(token_id: int, data: CancellationRequest, db: Session = Depends(get_db)):
+    token = service.cancel_public_token(db, token_id, data.cancellation_code)
+    patient = service.repository.patient_for_token(db, token)
+    return {"id": token.id, "token_number": token.token_number, "patient_name": patient.name, "phone": patient.phone, "created_at": str(token.created_at), "status": token.status}
 
 staff_router=APIRouter(prefix="/hospital",tags=["booking"])
 @router.get("/hospitals/{hospital_id}/now-serving")

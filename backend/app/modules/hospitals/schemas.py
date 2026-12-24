@@ -13,6 +13,10 @@ class HospitalCreate(BaseModel):
             raise ValueError("phone must contain a valid phone number")
         return value
 
+class HospitalRegistration(HospitalCreate):
+    email: str
+    password: str = Field(min_length=8, max_length=128)
+
 class HospitalRegistered(BaseModel):
     id: int
     hospital_id: str

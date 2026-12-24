@@ -5,6 +5,7 @@ export type DoctorSummary = {
   doctor_name: string;
   booked: number;
   done: number;
+  cancelled: number;
   remaining: number;
 };
 /** The parts of a doctor that the cards show beside the counts. */
