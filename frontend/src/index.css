@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+/* The mockups' colours and fonts. Each --color-NAME becomes classes such as bg-NAME and text-NAME. */
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", system-ui, sans-serif;
+
+  --color-brand: #0f6e56;
+  --color-brand-dark: #0a4f3e;
+  --color-brand-soft: #e3f1ec;
+  --color-ink: #13231f;
+  --color-muted: #4e5f5a;
+  --color-canvas: #f4f7f6;
+  --color-line: #d9e2df;
+  --color-line-strong: #b9c7c2;
+  --color-neutral-soft: #e4ebe8;
+  --color-neutral-ink: #3d4a46;
+  --color-warning: #d9822b;
+  --color-warning-soft: #fcebd7;
+  --color-warning-ink: #7a410a;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --color-danger-ink: #8a1c12;
+  --color-info-soft: #e3edfb;
+  --color-info-ink: #1d4f91;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}

@@ -158,3 +158,11 @@ Copy this for each session:
 - **Overview (UI / database):** The complete application is packaged and running through Compose with migrations applied automatically.
 - **Questions or weak spots:** Host-side PowerShell could not consistently reach the mapped port during the final scripted demo; investigate the local Docker networking before presenting the demo.
 - **Next:** Level 2, starting with L2-1 exception handlers and one consistent API error format.
+
+### 2026-12-24 · Frontend fixes · FE-1 to FE-6 (#11–#16)
+
+- **Done:** Added Tailwind with the mockups' colours, shared components, and styled every page to match its mockup for phone and desktop. Fixed the Hospital ID check, the error messages, the missing link to registration, and added Edit on the doctors page.
+- **Learned (backend):** FastAPI sends errors as `detail`: text for our own 401, 404 and 409, and a list with one entry per wrong field for a 422. The page can only explain a problem if the API client reads that body.
+- **Overview (UI / database):** Every page calls its feature's `api.ts`, which uses `client.ts`. A Hospital ID that the caller passes in now wins over the saved one, so a wrong ID is refused. No database changes.
+- **Questions or weak spots:** A passing build only proves the code compiles. Open every page, on a phone size too.
+- **Next:** Fix the backend problems found in the review of PR #40, starting with the daily limit and two bookings at the same moment.

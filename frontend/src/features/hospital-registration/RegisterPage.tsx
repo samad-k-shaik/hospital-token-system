@@ -1,40 +1,96 @@
-import { FormEvent, useState } from "react";
-import { registerHospital, HospitalRegistered } from "./api";
+import { useState, type FormEvent } from "react";
+import { ApiError, errorMessage } from "../../shared/api/client";
+import { Alert, Button, FormField } from "../../shared/components";
+import { isPhone } from "../../shared/validation";
+import { registerHospital, type HospitalCreate, type HospitalRegistered } from "./api";
+import RegisteredCard from "./components/RegisteredCard";
 
-type Form = { name: string; city: string; phone: string };
+type Errors = Partial<Record<keyof HospitalCreate, string>>;
+
+function validate(form: HospitalCreate): Errors {
+  const errors: Errors = {};
+  if (form.name.length < 2) errors.name = "Enter the hospital's name.";
+  if (form.city.length < 2) errors.city = "Enter the city.";
+  if (!isPhone(form.phone)) errors.phone = "Enter a valid phone number, such as 98765 43210.";
+  return errors;
+}
 
 export default function RegisterPage() {
-  const [form, setForm] = useState<Form>({ name: "", city: "", phone: "" });
-  const [errors, setErrors] = useState<Partial<Form>>({});
-  const [result, setResult] = useState<HospitalRegistered | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState<HospitalCreate>({ name: "", city: "", phone: "" });
+  const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [registered, setRegistered] = useState<HospitalRegistered | null>(null);
 
-  function update(field: keyof Form, value: string) {
+  function update(field: keyof HospitalCreate, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const next: Partial<Form> = {};
-    if (!form.name.trim()) next.name = "Hospital name is required";
-    if (!form.city.trim()) next.city = "City is required";
-    if (!/^[+0-9][0-9 ()-]{6,28}$/.test(form.phone)) next.phone = "Enter a valid phone number";
-    if (Object.keys(next).length) { setErrors(next); return; }
-    setSaving(true); setMessage("");
-    try { setResult(await registerHospital(form)); }
-    catch (error) { setMessage(error instanceof Error ? error.message : "Registration failed"); }
-    finally { setSaving(false); }
+    const data = { name: form.name.trim(), city: form.city.trim(), phone: form.phone.trim() };
+    const found = validate(data);
+    setErrors(found);
+    setMessage("");
+    if (Object.keys(found).length > 0) return;
+
+    setSaving(true); // disables the button, so a double click can't register twice
+    try {
+      setRegistered(await registerHospital(data));
+    } catch (error) {
+      if (error instanceof ApiError) setErrors(error.fields);
+      setMessage(errorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   }
 
-  async function copyId() {
-    if (result) { await navigator.clipboard.writeText(result.hospital_id); setMessage("Hospital ID copied"); }
-  }
-
-  if (result) return <main><h1>Hospital registered</h1><p>{result.name}</p><p>Your Hospital ID</p><output>{result.hospital_id}</output><button onClick={copyId}>Copy ID</button><p>Keep this ID private.</p>{message && <p>{message}</p>}</main>;
-  return <main><h1>Register your hospital</h1><form onSubmit={submit} noValidate>
-    {(["name", "city", "phone"] as const).map((field) => <label key={field}>{field === "name" ? "Hospital name" : field[0].toUpperCase() + field.slice(1)}<input value={form[field]} onChange={(e) => update(field, e.target.value)} aria-invalid={Boolean(errors[field])} />{errors[field] && <small>{errors[field]}</small>}</label>)}
-    <button type="submit" disabled={saving}>{saving ? "Registering..." : "Register hospital"}</button>{message && <p>{message}</p>}
-  </form></main>;
+  return (
+    <main className="mx-auto max-w-[600px] px-4 py-8 sm:px-6 sm:py-12">
+      {registered ? (
+        <RegisteredCard hospital={registered} />
+      ) : (
+        <form
+          onSubmit={submit}
+          noValidate
+          className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-5 sm:p-8"
+        >
+          <div className="flex flex-col gap-1.5">
+            <h1 className="font-display text-3xl font-bold">Register your hospital</h1>
+            <p className="text-[15px] text-muted">You'll get a Hospital ID that opens your hospital's pages.</p>
+          </div>
+          <FormField
+            label="Hospital name"
+            value={form.name}
+            error={errors.name}
+            maxLength={150}
+            autoComplete="organization"
+            onChange={(event) => update("name", event.target.value)}
+          />
+          <FormField
+            label="City"
+            value={form.city}
+            error={errors.city}
+            maxLength={100}
+            autoComplete="address-level2"
+            onChange={(event) => update("city", event.target.value)}
+          />
+          <FormField
+            label="Phone"
+            type="tel"
+            value={form.phone}
+            error={errors.phone}
+            maxLength={29}
+            autoComplete="tel"
+            onChange={(event) => update("phone", event.target.value)}
+          />
+          {message && <Alert tone="error">{message}</Alert>}
+          <Button type="submit" disabled={saving}>
+            {saving ? "Registering…" : "Register hospital"}
+          </Button>
+        </form>
+      )}
+    </main>
+  );
 }
