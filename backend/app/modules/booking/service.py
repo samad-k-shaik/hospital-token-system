@@ -49,3 +49,6 @@ def update_token_status(db,hospital_ref,token_id,status):
     if token is None: raise HTTPException(status_code=404,detail="Token not found")
     if token.status != "booked": raise HTTPException(status_code=409,detail="Only booked tokens can change status")
     token.status=status; db.commit(); return token
+def now_serving(db,hospital_ref):
+    rows=repository.summary_for_hospital(db,hospital_ref,datetime.now(ZoneInfo("Asia/Kolkata")).date())
+    return {"hospital_id":hospital_ref,"doctors":[{"doctor_id":r[0],"doctor_name":r[1],"current_token":None} for r in rows]}

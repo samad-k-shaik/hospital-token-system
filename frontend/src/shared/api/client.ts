@@ -1,5 +1,6 @@
 // The one place that calls fetch(). Every feature's api.ts uses request<T>().
 import { getHospitalId } from "../hospitalSession";
+import { getAccessToken } from "../authSession";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
@@ -25,6 +26,8 @@ type RequestOptions = RequestInit & {
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { hospital, ...init } = options;
   const headers = new Headers(init.headers);
+  const token = getAccessToken();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
 
   // An ID passed in by the caller wins: that is how "Open your hospital" checks the typed ID.
   if (hospital && !headers.has("X-Hospital-ID")) {
@@ -53,10 +56,13 @@ export function errorMessage(error: unknown, fallback = "Something went wrong. P
   return error instanceof ApiError ? error.message : fallback;
 }
 
-// FastAPI sends {"detail": "text"} for our own errors,
-// and {"detail": [{"loc": ["body", "phone"], "msg": "..."}]} for a 422 validation error.
 async function toApiError(response: Response): Promise<ApiError> {
   const body: unknown = await response.json().catch(() => null);
+  if (isRecord(body) && isRecord(body.error)) {
+    const error = body.error;
+    const fields = isRecord(error.fields) ? Object.fromEntries(Object.entries(error.fields).filter(([, value]) => typeof value === "string")) as Record<string,string> : {};
+    return new ApiError(response.status, typeof error.message === "string" ? error.message : "Request failed.", fields);
+  }
   const detail = isRecord(body) ? body.detail : undefined;
 
   if (typeof detail === "string") return new ApiError(response.status, detail);
