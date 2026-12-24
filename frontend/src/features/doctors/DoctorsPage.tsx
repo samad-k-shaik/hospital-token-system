@@ -55,7 +55,9 @@ export default function DoctorsPage() {
 
       {doctors && (
         <>
-          <DoctorCount count={doctors.length} />
+          <div className="rounded-2xl border border-line bg-white p-4 shadow-sm sm:p-5">
+            <DoctorCount count={doctors.length} />
+          </div>
           <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
             <div className="min-w-0 flex-1">
               <DoctorTable doctors={doctors} onToggle={toggle} onEdit={setEditing} />

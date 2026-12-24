@@ -14,9 +14,11 @@ def create_patient_and_token(db, hospital_ref, doctor_ref, patient_data, token_d
     token=Token(hospital_ref=hospital_ref,doctor_ref=doctor_ref,patient_ref=patient.id,token_date=token_date,token_number=next_token_number(db,doctor_ref,token_date),status="booked")
     db.add(token); db.flush(); return token
 def summary_for_hospital(db, hospital_ref, token_date):
-    rows=db.execute(select(Doctor.id,Doctor.name,func.count(Token.id).filter(Token.status=="booked"),func.count(Token.id).filter(Token.status=="done")).outerjoin(Token,(Token.doctor_ref==Doctor.id)&(Token.token_date==token_date)&(Token.hospital_ref==hospital_ref)).where(Doctor.hospital_ref==hospital_ref).group_by(Doctor.id,Doctor.name)).all()
+    rows=db.execute(select(Doctor.id,Doctor.name,func.count(Token.id).filter(Token.status=="booked"),func.count(Token.id).filter(Token.status=="done"),func.count(Token.id).filter(Token.status=="cancelled")).outerjoin(Token,(Token.doctor_ref==Doctor.id)&(Token.token_date==token_date)&(Token.hospital_ref==hospital_ref)).where(Doctor.hospital_ref==hospital_ref).group_by(Doctor.id,Doctor.name)).all()
     return rows
 def list_for_doctor(db,hospital_ref,doctor_id,token_date):
     return list(db.scalars(select(Token).where(Token.hospital_ref==hospital_ref,Token.doctor_ref==doctor_id,Token.token_date==token_date).order_by(Token.token_number)))
 def get_token_for_hospital(db,hospital_ref,token_id): return db.scalar(select(Token).where(Token.hospital_ref==hospital_ref,Token.id==token_id))
+def get_public_token(db, token_id, cancellation_code):
+    return db.scalar(select(Token).where(Token.id==token_id, Token.cancellation_code==cancellation_code))
 def patient_for_token(db, token): return db.get(Patient, token.patient_ref)

@@ -1,5 +1,5 @@
 # Backend packages. Pin versions in BE-1 (for example fastapi==0.115.*).
-fastapi
+fastapi==0.115.6
 uvicorn[standard]
 sqlalchemy>=2
 alembic
@@ -9,5 +9,8 @@ pydantic-settings
 # Tests
 pytest
 httpx<0.29
+bcrypt
+PyJWT
+email-validator
 
 # Level 2 (L2-4): add bcrypt and pyjwt when you start the login work

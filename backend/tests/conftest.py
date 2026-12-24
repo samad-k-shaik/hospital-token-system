@@ -24,6 +24,10 @@ def client():
 
 @pytest.fixture()
 def hospitals(client):
-    a=client.post("/hospitals",json={"name":"Hospital A","city":"Guntur","phone":"9000000001"}).json()
-    b=client.post("/hospitals",json={"name":"Hospital B","city":"Vijayawada","phone":"9000000002"}).json()
-    return a,b
+    result=[]
+    for name, city, email in [("Hospital A","Guntur","a@test.example"),("Hospital B","Vijayawada","b@test.example")]:
+        hospital=client.post("/hospitals",json={"name":name,"city":city,"phone":"9000000001"}).json()
+        client.post("/auth/register-staff",json={"hospital_id":hospital["hospital_id"],"email":email,"password":"Password123"})
+        token=client.post("/auth/login",json={"email":email,"password":"Password123"}).json()["access_token"]
+        result.append((hospital, {"Authorization":f"Bearer {token}"}))
+    return tuple(result)

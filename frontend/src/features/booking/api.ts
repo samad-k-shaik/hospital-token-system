@@ -13,11 +13,14 @@ export type PublicDoctor = {
 };
 export type BookingCreate = { doctor_id: number; patient_name: string; phone: string; age: number };
 export type BookingResult = {
+  token_id: number;
   token_number: number;
   hospital_name: string;
   doctor_name: string;
   token_date: string;
+  cancellation_code: string;
 };
+export type CancelledToken = { id: number; token_number: number; status: "cancelled" };
 /** What the patient types. Age stays text until it is sent. */
 export type PatientForm = { patient_name: string; phone: string; age: string };
 
@@ -29,3 +32,9 @@ export const listDoctors = (hospitalId: number) =>
 
 export const bookToken = (data: BookingCreate) =>
   request<BookingResult>("/public/tokens", { method: "POST", ...jsonBody(data) });
+
+export const cancelToken = (tokenId: number, cancellationCode: string) =>
+  request<CancelledToken>(`/public/tokens/${tokenId}/cancel`, {
+    method: "POST",
+    ...jsonBody({ cancellation_code: cancellationCode }),
+  });

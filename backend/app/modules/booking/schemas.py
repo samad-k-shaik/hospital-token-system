@@ -11,12 +11,17 @@ class BookingCreate(BaseModel):
     age: int
 
 class BookingOut(BaseModel):
+    token_id: int
     token_number: int
     hospital_name: str
     doctor_name: str
     token_date: str
+    cancellation_code: str
+
+class CancellationRequest(BaseModel):
+    cancellation_code: str
 class DoctorSummary(BaseModel):
-    doctor_id:int; doctor_name:str; booked:int; done:int; remaining:int
+    doctor_id:int; doctor_name:str; booked:int; done:int; cancelled:int; remaining:int
 class TokenOut(BaseModel):
     id:int; token_number:int; patient_name:str; phone:str; created_at:str; status:str
 class TokenUpdate(BaseModel):

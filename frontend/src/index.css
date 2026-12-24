@@ -5,16 +5,16 @@
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-display: "Space Grotesk Variable", system-ui, sans-serif;
 
-  --color-brand: #0f6e56;
-  --color-brand-dark: #0a4f3e;
-  --color-brand-soft: #e3f1ec;
-  --color-ink: #13231f;
-  --color-muted: #4e5f5a;
-  --color-canvas: #f4f7f6;
-  --color-line: #d9e2df;
-  --color-line-strong: #b9c7c2;
-  --color-neutral-soft: #e4ebe8;
-  --color-neutral-ink: #3d4a46;
+  --color-brand: #0b7285;
+  --color-brand-dark: #075985;
+  --color-brand-soft: #e6f6f7;
+  --color-ink: #102a43;
+  --color-muted: #52606d;
+  --color-canvas: #f5f9fc;
+  --color-line: #d9e2ec;
+  --color-line-strong: #aebdca;
+  --color-neutral-soft: #e8eef3;
+  --color-neutral-ink: #334e68;
   --color-warning: #d9822b;
   --color-warning-soft: #fcebd7;
   --color-warning-ink: #7a410a;

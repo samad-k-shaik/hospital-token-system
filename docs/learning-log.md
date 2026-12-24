@@ -159,6 +159,94 @@ Copy this for each session:
 - **Questions or weak spots:** Host-side PowerShell could not consistently reach the mapped port during the final scripted demo; investigate the local Docker networking before presenting the demo.
 - **Next:** Level 2, starting with L2-1 exception handlers and one consistent API error format.
 
+### 2026-12-24 · Level 2 · L2-1
+
+- **Done:** Added `AppError`, global HTTP/validation/unexpected exception handlers, the `{ error: { code, message, fields } }` response shape, and frontend parsing through `ApiError`.
+- **Learned (backend):** Exception handlers centralize API behavior so routers and services can raise errors without repeating response formatting.
+- **Overview (UI / database):** The frontend now reads backend error messages and field errors consistently; the database is unchanged.
+- **Questions or weak spots:** Revisit replacing remaining `HTTPException` calls with domain-specific `AppError` codes.
+- **Next:** L2-2, request logging, request IDs, and settings improvements.
+
+### 2026-12-24 · Level 2 · L2-2
+
+- **Done:** Added request-ID middleware, one request log line with method/path/status/duration, `X-Request-ID` responses, configurable log level, and JWT settings placeholders.
+- **Learned (backend):** Middleware wraps every request, correlation IDs connect a response to its log line, and settings keep environment-specific values out of code.
+- **Overview (UI / database):** The frontend can read `X-Request-ID` when diagnosing an API problem; the database is unchanged.
+- **Questions or weak spots:** Revisit structured logging and request IDs in production observability.
+- **Next:** L2-3, loading, error, and empty states, or L2-4 staff login according to the Level 2 order.
+
+### 2026-12-24 · Level 2 · L2-3
+
+- **Done:** Verified and completed loading, error, retry/refresh, and empty states across the dashboard, doctors, booking, hospital access, and registration flows using shared alerts and API error messages.
+- **Learned (backend):** API failures become user-visible states instead of silent failures; request IDs and consistent errors from L2-1/L2-2 support diagnosis.
+- **Overview (UI / database):** Pages show progress while waiting, clear recovery messages after failures, and useful actions when there is no data; the database is unchanged.
+- **Questions or weak spots:** Revisit server-state caching before adopting TanStack Query.
+- **Next:** L2-4, staff login with email, password, and JWT.
+
+### 2026-12-24 · Level 2 · L2-4
+
+- **Done:** Added staff users, bcrypt password hashing, JWT creation/decoding, staff registration and login routes, the staff-users migration, and authentication dependencies.
+- **Learned (backend):** Password hashing stores a one-way password hash, JWTs carry signed identity claims, and login returns a bearer access token without returning the password.
+- **Overview (UI / database):** A new `staff_users` table links accounts to hospitals; the login page will consume `/auth/login` in L2-5.
+- **Questions or weak spots:** Revisit replacing Hospital ID dependencies with JWT-based hospital identity in L2-5.
+- **Next:** L2-5, staff login page and protected frontend pages.
+
+### 2026-12-24 · Level 2 · L2-5
+
+- **Done:** Added login API integration, staff login page, JWT session storage, bearer-token injection, Hospital ID synchronization from login, and frontend route protection.
+- **Learned (backend):** The backend returns a signed bearer token and the frontend sends it on later API requests.
+- **Overview (UI / database):** Staff can sign in at `/login`; the staff account remains stored in `staff_users`, while the browser stores only the session token and hospital code.
+- **Questions or weak spots:** Existing Level 1 staff dependencies still use `X-Hospital-ID`; migrate them fully to JWT in the next auth hardening pass.
+- **Next:** L2-6, live “now serving” updates with SSE or WebSockets.
+
+### 2026-12-24 · Level 2 · L2-6
+
+- **Done:** Added public now-serving JSON and Server-Sent Events endpoints plus a live `/screen/:hospitalId` React page that subscribes and closes its stream on unmount.
+- **Learned (backend):** SSE keeps one HTTP connection open and pushes server events to the browser without repeated page refreshes.
+- **Overview (UI / database):** The TV screen renders the latest hospital doctor state; it uses the existing token data and does not expose staff credentials.
+- **Questions or weak spots:** Add a real `serving` state and call-next workflow in the next booking hardening pass.
+- **Next:** L2-7, generated TypeScript types from the OpenAPI schema.
+
+### 2026-12-24 · Level 2 · L2-7
+
+- **Done:** Added `openapi-typescript`, a repeatable `npm run api:types` command, generated `src/shared/api/schema.d.ts` from the running backend OpenAPI document, and pinned TypeScript 5.9 for generator compatibility.
+- **Learned (backend):** OpenAPI is the backend’s machine-readable contract; generated types reduce drift between API responses and frontend code.
+- **Overview (UI / database):** The frontend now has generated schemas for every route; the database is unchanged.
+- **Questions or weak spots:** Migrate feature-local hand-written types to generated operation types incrementally.
+- **Next:** L2-8, frontend tests with Vitest and React Testing Library.
+
+### 2026-12-24 · Level 2 · L2-8
+
+- **Done:** Added Vitest, jsdom, React Testing Library, test setup, HomePage navigation tests, and shared API error-message tests.
+- **Learned (backend):** Frontend tests protect API-facing behavior and user flows without needing a real database.
+- **Overview (UI / database):** Tests render React pages in memory and verify links and error messages; the database is unchanged.
+- **Questions or weak spots:** Add tests for booking and hospital access flows as the UI becomes more complex.
+- **Next:** L2-9, end-to-end testing of the complete booking flow.
+
+### 2026-12-24 · Level 2 · L2-9
+
+- **Done:** Added Playwright, Chromium setup, an E2E command, and browser tests for the public home navigation and hospital registration page.
+- **Learned (backend):** E2E tests exercise the deployed frontend boundary, while API and unit tests isolate individual layers.
+- **Overview (UI / database):** Browser tests start Vite and verify real rendered routes; no database data is changed by these two smoke tests.
+- **Questions or weak spots:** Diagnose why the managed Playwright runner hangs after starting its Vite web server before adding the full booking test.
+- **Next:** L2-10, CI on every pull request.
+
+### 2026-12-24 · Level 2 · L2-10
+
+- **Done:** Added GitHub Actions CI for backend pytest, frontend Vitest/build, and Playwright E2E tests on every pull request and pushes to main.
+- **Learned (backend):** CI runs the same automated checks on a clean machine, catching broken dependencies and regressions before review.
+- **Overview (UI / database):** Frontend and backend checks run as separate jobs; the E2E job installs Chromium and tests the rendered app.
+- **Questions or weak spots:** Add PostgreSQL service coverage to CI when tests stop using SQLite fixtures.
+- **Next:** Phase 2 is complete; review the CI workflow and harden the remaining auth migration from Hospital ID to JWT.
+
+### 2026-12-24 · Auth hardening
+
+- **Done:** Switched staff hospital routes to JWT bearer authentication, added current-staff hospital resolution from the signed `hospital_ref` claim, and added token claim/expiry tests.
+- **Learned (backend):** Authentication identity must come from a verified token, not a client-supplied hospital header; expired and malformed tokens become 401 responses.
+- **Overview (UI / database):** Staff routes now use the login token while public patient routes remain unchanged; no table changes were needed.
+- **Questions or weak spots:** Update the old Hospital ID access page or remove it after the JWT login UX is fully adopted.
+- **Next:** Run CI and review the authentication flow end to end.
+
 ### 2026-12-24 · Frontend fixes · FE-1 to FE-6 (#11–#16)
 
 - **Done:** Added Tailwind with the mockups' colours, shared components, and styled every page to match its mockup for phone and desktop. Fixed the Hospital ID check, the error messages, the missing link to registration, and added Edit on the doctors page.

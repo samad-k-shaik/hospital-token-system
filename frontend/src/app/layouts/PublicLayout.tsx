@@ -26,8 +26,8 @@ function HeaderAside() {
 
   if (pathname === "/register") {
     return (
-      <Link to="/hospital/open" className={link}>
-        Already registered? Open with Hospital ID
+      <Link to="/login" className={link}>
+        Staff login
       </Link>
     );
   }

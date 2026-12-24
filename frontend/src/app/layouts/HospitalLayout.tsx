@@ -23,7 +23,7 @@ export default function HospitalLayout() {
         // The saved ID no longer works, so ask for it again.
         if (active && error instanceof ApiError && error.status === 401) {
           clearHospitalId();
-          navigate("/hospital/open", { replace: true });
+          navigate("/login", { replace: true });
         }
       });
 
@@ -34,7 +34,7 @@ export default function HospitalLayout() {
 
   function exit() {
     clearHospitalId();
-    navigate("/hospital/open");
+    navigate("/login");
   }
 
   return (
