@@ -1,5 +1,3 @@
-// Route guard for staff pages.  Issue: FE-3 (#13)
-// No Hospital ID in sessionStorage -> <Navigate to="/hospital/open" />, otherwise <Outlet />
-export default function RequireHospital() {
-  return <p>TODO: guard</p>;
-}
+import { Navigate, Outlet } from "react-router-dom";
+import { getHospitalId } from "../../shared/hospitalSession";
+export default function RequireHospital() { return getHospitalId() ? <Outlet /> : <Navigate to="/hospital/open" replace />; }

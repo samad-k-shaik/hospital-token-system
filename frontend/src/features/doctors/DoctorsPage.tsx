@@ -1,7 +1,5 @@
-// Route /hospital/doctors.  Issue: FE-4 (#14)
-// - DoctorTable with an Available switch per doctor
-// - DoctorForm to add one (hidden at 5 doctors)
-// - fewer than 3 doctors: say how many more are needed before patients can book
-export default function DoctorsPage() {
-  return <p>TODO: FE-4 doctors page</p>;
-}
+import { useEffect, useState } from "react";
+import { addDoctor, Doctor, listDoctors, updateDoctor } from "./api";
+import DoctorForm from "./components/DoctorForm";
+import DoctorTable from "./components/DoctorTable";
+export default function DoctorsPage(){const [doctors,setDoctors]=useState<Doctor[]>([]);const [error,setError]=useState("");useEffect(()=>{listDoctors().then(setDoctors).catch(()=>setError("Could not load doctors"));},[]);async function add(data:Parameters<typeof addDoctor>[0]){try{const d=await addDoctor(data);setDoctors([...doctors,d]);}catch(e){setError(e instanceof Error?e.message:"Could not add doctor");}}async function toggle(id:number,value:boolean){try{const d=await updateDoctor(id,{is_available:value});setDoctors(doctors.map(x=>x.id===id?d:x));}catch{setError("Could not update doctor");}}return <main><h1>Doctors</h1>{error&&<p role="alert">{error}</p>}<p>{doctors.length<3?`Add ${3-doctors.length} more doctor${3-doctors.length===1?"":"s"} before patients can book.`:`${doctors.length} doctors registered.`}</p><DoctorTable doctors={doctors} onToggleAvailable={toggle}/>{doctors.length<5&&<DoctorForm onSubmit={add}/>}</main>;}

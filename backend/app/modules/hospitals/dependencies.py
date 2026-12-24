@@ -1,10 +1,13 @@
-"""get_current_hospital: the heart of data isolation.  Issue: BE-3 (#5)
+"""FastAPI dependency that identifies the calling hospital from its header."""
+from fastapi import Depends, Header, HTTPException, status
+from sqlalchemy.orm import Session
+from app.core.database import get_db
+from . import service
 
-Level 1:
-    def get_current_hospital(x_hospital_id: str = Header(...), db = Depends(get_db)) -> Hospital
-        - look up the hospital with service.find_by_code
-        - missing or wrong ID -> 401
-Level 2 (L2-4): read the hospital from the JWT in the Authorization header instead.
-
-Every staff route in every module uses this. Routes never take the hospital from the request body.
-"""
+def get_current_hospital(x_hospital_id: str | None = Header(default=None), db: Session = Depends(get_db)):
+    if not x_hospital_id:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="X-Hospital-ID header is required")
+    hospital = service.find_by_code(db, x_hospital_id)
+    if hospital is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid Hospital ID")
+    return hospital

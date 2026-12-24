@@ -1,5 +1,2 @@
-// List of doctors with department, timings, token limit and an Available switch.  Issue: FE-4 (#14)
-// Props: doctors, onToggleAvailable(id, value), onEdit(id)
-export default function DoctorTable() {
-  return <p>TODO: DoctorTable</p>;
-}
+import { Doctor } from "../api";
+export default function DoctorTable({ doctors, onToggleAvailable }: { doctors:Doctor[]; onToggleAvailable:(id:number,value:boolean)=>void }) { return <table><thead><tr><th>Name</th><th>Department</th><th>Hours</th><th>Daily tokens</th><th>Available</th></tr></thead><tbody>{doctors.map(d=><tr key={d.id}><td>{d.name}</td><td>{d.department}</td><td>{d.available_from}–{d.available_to}</td><td>{d.daily_token_limit}</td><td><input type="checkbox" checked={d.is_available} onChange={e=>onToggleAvailable(d.id,e.target.checked)} /></td></tr>)}</tbody></table>; }

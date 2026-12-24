@@ -1,8 +1,2 @@
-// Route /hospital.  Issue: FE-6 (#16)
-// - one DoctorSummaryCard per doctor: booked, done, remaining
-// - clicking a card shows its TokenTable
-// - Refresh button reloads everything
-// Level 2: automatic refresh after Done/Cancel (L2-3), "Call next" button (L2-6)
-export default function DashboardPage() {
-  return <p>TODO: FE-6 dashboard</p>;
-}
+import { useEffect,useState } from "react"; import { getDoctorTokens,getSummary,DoctorSummary,TokenRow,updateToken } from "./api"; import DoctorSummaryCard from "./components/DoctorSummaryCard"; import TokenTable from "./components/TokenTable";
+export default function DashboardPage(){const [summary,setSummary]=useState<DoctorSummary[]>([]);const [selected,setSelected]=useState<number|null>(null);const [tokens,setTokens]=useState<TokenRow[]>([]);const [error,setError]=useState("");async function refresh(){try{const s=await getSummary();setSummary(s);if(selected!==null)setTokens(await getDoctorTokens(selected));}catch{setError("Could not load dashboard");}}useEffect(()=>{refresh()},[]);async function select(id:number){setSelected(id);setTokens(await getDoctorTokens(id));}async function status(id:number,value:"done"|"cancelled"){await updateToken(id,value);await refresh();if(selected!==null)setTokens(await getDoctorTokens(selected));}return <main><h1>Today’s dashboard</h1><button onClick={refresh}>Refresh</button>{error&&<p role="alert">{error}</p>}<section>{summary.map(d=><DoctorSummaryCard key={d.doctor_id} doctor={d} selected={selected===d.doctor_id} onSelect={()=>select(d.doctor_id)}/>)}</section>{selected!==null&&<TokenTable tokens={tokens} onStatus={status}/>}</main>;}

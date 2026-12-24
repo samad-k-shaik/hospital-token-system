@@ -1,4 +1,13 @@
-// The ONE place that talks to the backend.  Issue: FE-1 (#11), FE-3 (#13)
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+import { getHospitalId } from "../hospitalSession";
+
+export async function request<T>(path: string, options: RequestInit & { hospital?: boolean } = {}): Promise<T> {
+  const headers = new Headers(options.headers);
+  if (options.hospital) { const id = getHospitalId(); if (id) headers.set("X-Hospital-ID", id); }
+  const response = await fetch(`${API_URL}${path}`, { ...options, headers });
+  if (!response.ok) throw new Error(`Request failed (${response.status})`);
+  return (await response.json()) as T;
+}
 //
 // - base URL from import.meta.env.VITE_API_URL
 // - request<T>(path, { method, body, hospital: true }): Promise<T>

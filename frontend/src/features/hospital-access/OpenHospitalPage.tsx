@@ -1,8 +1,10 @@
-// Route /hospital/open.  Issue: FE-3 (#13)
-// - asks for the Hospital ID, checks it with getMyHospital
-// - correct: saveHospitalId, go to /hospital
-// - wrong: a clear message, stay here
-// Level 2 (L2-5): replaced by an email and password login page
+import { FormEvent, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { getMyHospital } from "./api";
+import { saveHospitalId } from "../../shared/hospitalSession";
+
 export default function OpenHospitalPage() {
-  return <p>TODO: FE-3 enter Hospital ID</p>;
+  const [id, setId] = useState(""); const [error, setError] = useState(""); const [loading, setLoading] = useState(false); const navigate = useNavigate();
+  async function submit(event: FormEvent) { event.preventDefault(); setLoading(true); setError(""); try { await getMyHospital(id.trim()); saveHospitalId(id.trim()); navigate("/hospital"); } catch { setError("Hospital ID not found. Check the ID and try again."); } finally { setLoading(false); } }
+  return <main><h1>Open your hospital</h1><form onSubmit={submit}><label>Hospital ID<input value={id} onChange={(e) => setId(e.target.value)} placeholder="HSP-ABC123" required /></label><button disabled={loading}>{loading ? "Checking..." : "Open hospital"}</button>{error && <p role="alert">{error}</p>}</form></main>;
 }

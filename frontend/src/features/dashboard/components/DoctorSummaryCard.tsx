@@ -1,5 +1,2 @@
-// One doctor's counts for today, with "View tokens".  Issue: FE-6 (#16)
-// Props: doctor, selected, onSelect
-export default function DoctorSummaryCard() {
-  return <p>TODO: DoctorSummaryCard</p>;
-}
+import { DoctorSummary } from "../api";
+export default function DoctorSummaryCard({doctor,selected,onSelect}:{doctor:DoctorSummary;selected:boolean;onSelect:()=>void}){return <button onClick={onSelect} aria-pressed={selected}><strong>{doctor.doctor_name}</strong><span>Booked: {doctor.booked}</span><span>Done: {doctor.done}</span><span>Remaining: {doctor.remaining}</span></button>;}

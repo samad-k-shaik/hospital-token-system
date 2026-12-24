@@ -1,5 +1,2 @@
-// Today's tokens for one doctor, with Done and Cancel buttons.  Issue: FE-6 (#16)
-// Props: tokens, onDone(id), onCancel(id)
-export default function TokenTable() {
-  return <p>TODO: TokenTable</p>;
-}
+import { TokenRow } from "../api";
+export default function TokenTable({tokens,onStatus}:{tokens:TokenRow[];onStatus:(id:number,status:"done"|"cancelled")=>void}){return <table><thead><tr><th>Token</th><th>Patient</th><th>Status</th><th>Actions</th></tr></thead><tbody>{tokens.map(t=><tr key={t.id}><td>{t.token_number}</td><td>{t.patient_name}<br/>{t.phone}</td><td>{t.status}</td><td>{t.status==="booked"&&<><button onClick={()=>onStatus(t.id,"done")}>Done</button><button onClick={()=>onStatus(t.id,"cancelled")}>Cancel</button></>}</td></tr>)}</tbody></table>;}

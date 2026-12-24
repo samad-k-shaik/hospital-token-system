@@ -1,5 +1,3 @@
-// Add (or edit) a doctor: name, department, from, to, tokens a day.  Issue: FE-4 (#14)
-// Props: initialValues, onSubmit(values)
-export default function DoctorForm() {
-  return <p>TODO: DoctorForm</p>;
-}
+import { FormEvent, useState } from "react";
+import { DoctorCreate } from "../api";
+export default function DoctorForm({ onSubmit }: { onSubmit:(value:DoctorCreate)=>Promise<void> }) { const [form,setForm]=useState<DoctorCreate>({name:"",department:"",available_from:"09:00",available_to:"17:00",daily_token_limit:20}); const [saving,setSaving]=useState(false); function set(k:keyof DoctorCreate,v:string|number){setForm({...form,[k]:v});} async function submit(e:FormEvent){e.preventDefault();setSaving(true);try{await onSubmit(form);setForm({...form,name:"",department:""});}finally{setSaving(false);}} return <form onSubmit={submit}><h2>Add doctor</h2><input placeholder="Name" value={form.name} onChange={e=>set("name",e.target.value)} required/><input placeholder="Department" value={form.department} onChange={e=>set("department",e.target.value)} required/><label>From<input type="time" value={form.available_from} onChange={e=>set("available_from",e.target.value)} /></label><label>To<input type="time" value={form.available_to} onChange={e=>set("available_to",e.target.value)} /></label><label>Daily token limit<input type="number" min="1" value={form.daily_token_limit} onChange={e=>set("daily_token_limit",Number(e.target.value))} /></label><button disabled={saving}>{saving?"Adding...":"Add doctor"}</button></form>; }

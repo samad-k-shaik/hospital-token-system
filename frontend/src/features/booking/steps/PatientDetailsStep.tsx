@@ -1,6 +1,2 @@
-// Step 2: name, phone, age, then Book.  Issue: FE-5 (#15)
-// If the backend answers 409 (doctor became full), show a clear message and a way back to step 1.
-// Props: doctor, onBooked(result), onBack()
-export default function PatientDetailsStep() {
-  return <p>TODO: PatientDetailsStep</p>;
-}
+import { FormEvent,useState } from "react"; import { BookingCreate,BookingResult,PublicDoctor } from "../api";
+export default function PatientDetailsStep({doctor,onBooked,onBack}:{doctor:PublicDoctor;onBooked:(x:BookingCreate)=>Promise<void>;onBack:()=>void}){const [f,setF]=useState({patient_name:"",phone:"",age:18});const [error,setError]=useState("");async function submit(e:FormEvent){e.preventDefault();try{setError("");await onBooked({...f,doctor_id:doctor.id});}catch(e){setError(e instanceof Error?e.message:"Booking failed");}}return <form onSubmit={submit}><h2>Your details</h2><input placeholder="Name" required value={f.patient_name} onChange={e=>setF({...f,patient_name:e.target.value})}/><input placeholder="Phone" required value={f.phone} onChange={e=>setF({...f,phone:e.target.value})}/><input type="number" min="1" max="120" required value={f.age} onChange={e=>setF({...f,age:Number(e.target.value)})}/>{error&&<p role="alert">{error}</p>}<button type="button" onClick={onBack}>Back</button><button>Book token</button></form>;}

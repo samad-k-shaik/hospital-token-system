@@ -1,6 +1,2 @@
-// Step 1: choose a hospital, then a doctor.  Issue: FE-5 (#15)
-// Unavailable or full doctors are disabled, with the reason shown.
-// Props: onNext({ hospital, doctor })
-export default function ChooseDoctorStep() {
-  return <p>TODO: ChooseDoctorStep</p>;
-}
+import { useEffect,useState } from "react"; import { listDoctors,listHospitals,PublicDoctor,PublicHospital } from "../api";
+export default function ChooseDoctorStep({onNext}:{onNext:(h:PublicHospital,d:PublicDoctor)=>void}){const [hs,setHs]=useState<PublicHospital[]>([]);const [ds,setDs]=useState<PublicDoctor[]>([]);const [h,setH]=useState<PublicHospital|null>(null);useEffect(()=>{listHospitals().then(setHs)},[]);return <section><h2>Choose hospital and doctor</h2><select value={h?.id??""} onChange={e=>{const x=hs.find(v=>v.id===Number(e.target.value))??null;setH(x);if(x)listDoctors(x.id).then(setDs)}}><option value="">Select hospital</option>{hs.map(x=><option key={x.id} value={x.id}>{x.name} ({x.city})</option>)}</select>{ds.map(d=><button key={d.id} disabled={!d.booking_open} onClick={()=>h&&onNext(h,d)}>{d.name} — {d.department} ({d.tokens_left} left){!d.booking_open&&` — ${d.closed_reason}`}</button>)}</section>;}
